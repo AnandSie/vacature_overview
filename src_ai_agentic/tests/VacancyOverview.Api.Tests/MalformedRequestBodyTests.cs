@@ -21,9 +21,9 @@ public sealed class MalformedRequestBodyTests : IDisposable
     public void Dispose() => _factory.Dispose();
 
     [Theory]
-    [InlineData("/vacancies", """{"title":"Tester","description":"Tests.","companyId":"not-a-guid"}""", "companyId")]
-    [InlineData("/vacancies", """{"title":"Tester","description":"Tests.","CompanyId":"not-a-guid"}""", "companyId")]
-    [InlineData("/vacancies", """{"title":5,"description":"Tests."}""", "title")]
+    [InlineData("/vacancies", """{"title":"Tester","description":"Tests.","companyId":"not-a-guid","isActive":false}""", "companyId")]
+    [InlineData("/vacancies", """{"title":"Tester","description":"Tests.","CompanyId":"not-a-guid","isActive":false}""", "companyId")]
+    [InlineData("/vacancies", """{"title":5,"description":"Tests.","isActive":false}""", "title")]
     [InlineData("/vacancies", """{"title":"Tester","description":"Tests.","isActive":"true"}""", "isActive")]
     [InlineData("/vacancies", """{"title":"Tester","description":"Tests.","isActive":1}""", "isActive")]
     [InlineData("/companies", """{"name":5}""", "name")]

@@ -50,6 +50,23 @@ public sealed class VisitorPageTests : IDisposable
         Assert.Equal(["Backend developer"], VacancyTitlesOf(company));
     }
 
+    [Fact]
+    public async Task Companies_with_only_inactive_vacancies_or_none_at_all_are_left_out()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+        var initech = await CreateCompany("Initech");
+        await CreateVacancy("Designer", "Designs the backoffice.", initech, isActive: false);
+        await CreateCompany("Globex");
+
+        var page = await GetPage();
+
+        Assert.Equal(["Acme"], CompanyNamesOf(page));
+    }
+
+    private static string[] CompanyNamesOf(IDocument page) =>
+        page.QuerySelectorAll(".company .company-name").Select(name => name.TextContent.Trim()).ToArray();
+
     private static string[] VacancyTitlesOf(IElement company) =>
         company.QuerySelectorAll(".vacancy .vacancy-title").Select(title => title.TextContent.Trim()).ToArray();
 

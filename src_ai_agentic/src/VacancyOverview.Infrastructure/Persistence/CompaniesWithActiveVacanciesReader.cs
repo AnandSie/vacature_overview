@@ -9,6 +9,8 @@ internal sealed class CompaniesWithActiveVacanciesReader(VacancyOverviewDbContex
     public async Task<IReadOnlyList<CompanyWithActiveVacancies>> ListAsync(CancellationToken cancellationToken) =>
         await dbContext.Companies
             .AsNoTracking()
+            .Where(company => dbContext.Vacancies
+                .Any(vacancy => vacancy.CompanyId == company.Id && vacancy.IsActive))
             .Select(company => new CompanyWithActiveVacancies(
                 company.Name,
                 new CompanyWithActiveVacancies.CompanyAddress(

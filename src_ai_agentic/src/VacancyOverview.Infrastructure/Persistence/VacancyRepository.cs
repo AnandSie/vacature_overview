@@ -11,6 +11,12 @@ internal sealed class VacancyRepository(VacancyOverviewDbContext dbContext) : IV
     public Task<Vacancy?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Vacancies.SingleOrDefaultAsync(vacancy => vacancy.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<Vacancy>> ListAsync(CancellationToken cancellationToken) =>
+        await dbContext.Vacancies
+            .AsNoTracking()
+            .OrderBy(vacancy => vacancy.Title)
+            .ToListAsync(cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken) =>
         dbContext.SaveChangesAsync(cancellationToken);
 }

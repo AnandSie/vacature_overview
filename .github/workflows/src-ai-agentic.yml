@@ -1,0 +1,21 @@
+name: src_ai_agentic
+
+on:
+  push:
+    paths:
+      - "src_ai_agentic/**"
+      - ".github/workflows/src-ai-agentic.yml"
+  pull_request:
+    paths:
+      - "src_ai_agentic/**"
+      - ".github/workflows/src-ai-agentic.yml"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: src_ai_agentic/scripts/check.sh

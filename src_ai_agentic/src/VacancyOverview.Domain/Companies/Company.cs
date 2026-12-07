@@ -29,11 +29,27 @@ public sealed class Company
     /// </summary>
     public static Company Create(string? name, string? street, string? houseNumber, string? postalCode, string? city)
     {
+        var (validName, address) = Validate(name, street, houseNumber, postalCode, city);
+        return new Company(Guid.NewGuid(), validName, address);
+    }
+
+    /// <summary>
+    /// Replaces the name and the whole Address, using exactly the rules of
+    /// <see cref="Create"/>. On failure nothing changes and all failures are reported together.
+    /// </summary>
+    public void Update(string? name, string? street, string? houseNumber, string? postalCode, string? city)
+    {
+        (Name, Address) = Validate(name, street, houseNumber, postalCode, city);
+    }
+
+    private static (string Name, Address Address) Validate(
+        string? name, string? street, string? houseNumber, string? postalCode, string? city)
+    {
         var errors = new ValidationErrors();
         var validName = errors.RequiredText(name, "name", NameMaximumLength);
         var address = Address.Validate(errors, street, houseNumber, postalCode, city);
         errors.ThrowIfAny();
 
-        return new Company(Guid.NewGuid(), validName, address);
+        return (validName, address);
     }
 }

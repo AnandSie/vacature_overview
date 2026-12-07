@@ -126,6 +126,44 @@ public sealed class CompanyTests
     }
 
     [Fact]
+    public void Updating_a_company_replaces_its_name_and_address_and_keeps_its_id()
+    {
+        var company = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
+        var id = company.Id;
+
+        company.Update(" Acme Holding ", " Damrak ", " 1 ", " 1012 LG ", " Amsterdam ");
+
+        Assert.Equal(id, company.Id);
+        Assert.Equal("Acme Holding", company.Name);
+        Assert.Equal(Address.Create("Damrak", "1", "1012 LG", "Amsterdam"), company.Address);
+    }
+
+    [Fact]
+    public void An_update_reports_every_failed_field_at_once()
+    {
+        var company = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
+
+        var exception = Assert.Throws<DomainValidationException>(
+            () => company.Update(" ", null, new string('x', 11), "", new string('x', 101)));
+
+        Assert.Equal(
+            ["address.city", "address.houseNumber", "address.postalCode", "address.street", "name"],
+            exception.Errors.Keys.Order());
+    }
+
+    [Fact]
+    public void A_rejected_update_leaves_the_company_unchanged()
+    {
+        var company = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
+
+        Assert.Throws<DomainValidationException>(
+            () => company.Update("Acme Holding", "Damrak", "1", "1012 LG", " "));
+
+        Assert.Equal("Acme", company.Name);
+        Assert.Equal(Address.Create("Coolsingel", "40", "3011 AD", "Rotterdam"), company.Address);
+    }
+
+    [Fact]
     public void Every_failed_field_is_reported_at_once()
     {
         var exception = Assert.Throws<DomainValidationException>(

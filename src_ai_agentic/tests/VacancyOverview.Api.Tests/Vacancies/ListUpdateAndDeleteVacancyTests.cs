@@ -48,6 +48,88 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
                 vacancy.GetProperty("description").GetString())));
     }
 
+    [Fact]
+    public async Task Updating_a_vacancy_returns_204_and_replaces_its_trimmed_title_and_description()
+    {
+        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new
+        {
+            title = "  Frontend developer ",
+            description = "\tBuilds the backoffice screens.\n",
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var vacancy = await GetVacancy(id);
+        Assert.Equal(id, vacancy.GetProperty("id").GetGuid());
+        Assert.Equal("Frontend developer", vacancy.GetProperty("title").GetString());
+        Assert.Equal("Builds the backoffice screens.", vacancy.GetProperty("description").GetString());
+    }
+
+    [Fact]
+    public async Task An_invalid_update_returns_400_listing_every_failed_field_and_changes_nothing()
+    {
+        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new
+        {
+            title = new string('x', 201),
+            description = "   ",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(["description", "title"], await ErrorKeysOf(response));
+        var vacancy = await GetVacancy(id);
+        Assert.Equal("Backend developer", vacancy.GetProperty("title").GetString());
+        Assert.Equal("Builds the vacancy API.", vacancy.GetProperty("description").GetString());
+    }
+
+    [Fact]
+    public async Task An_update_with_an_empty_body_is_rejected_for_every_field()
+    {
+        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new { });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["description", "title"], await ErrorKeysOf(response));
+    }
+
+    [Fact]
+    public async Task Updating_an_unknown_vacancy_returns_404_problem_details()
+    {
+        var response = await _client.PutAsJsonAsync($"/vacancies/{Guid.NewGuid()}", new
+        {
+            title = "Frontend developer",
+            description = "Builds the backoffice screens.",
+        });
+
+        await AssertNotFoundProblem(response);
+    }
+
+    private async Task<JsonElement> GetVacancy(Guid id)
+    {
+        var response = await _client.GetAsync($"/vacancies/{id}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
+    private static async Task AssertNotFoundProblem(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(404, body.GetProperty("status").GetInt32());
+    }
+
+    private static async Task<string[]> ErrorKeysOf(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(400, body.GetProperty("status").GetInt32());
+        return body.GetProperty("errors").EnumerateObject().Select(error => error.Name).Order().ToArray();
+    }
+
     private async Task<Guid> CreateVacancy(string title, string description)
     {
         var response = await _client.PostAsJsonAsync("/vacancies", new { title, description });

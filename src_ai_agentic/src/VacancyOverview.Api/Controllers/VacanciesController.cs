@@ -40,4 +40,18 @@ public sealed class VacanciesController : ControllerBase
         var vacancy = await handler.HandleAsync(id, cancellationToken);
         return vacancy is null ? NotFound() : vacancy;
     }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<IActionResult> Update(
+        Guid id,
+        VacancyRequest request,
+        [FromServices] UpdateVacancyHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var found = await handler.HandleAsync(id, request, cancellationToken);
+        return found ? NoContent() : NotFound();
+    }
 }

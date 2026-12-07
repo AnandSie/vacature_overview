@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<CreateVacancyHandler>();
         services.AddScoped<GetVacancyHandler>();
         services.AddScoped<ListVacanciesHandler>();
+        services.AddScoped<UpdateVacancyHandler>();
         return services;
     }
 }

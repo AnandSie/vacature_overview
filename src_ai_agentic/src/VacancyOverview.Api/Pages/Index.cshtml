@@ -15,6 +15,10 @@
 </head>
 <body>
     <h1>Vacancies</h1>
+    @if (Model.Companies.Count == 0)
+    {
+        <p class="no-vacancies">There are no vacancies at the moment.</p>
+    }
     @foreach (var company in Model.Companies)
     {
         <section class="company">

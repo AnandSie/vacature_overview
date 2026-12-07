@@ -64,6 +64,43 @@ public sealed class VisitorPageTests : IDisposable
         Assert.Equal(["Acme"], CompanyNamesOf(page));
     }
 
+    [Fact]
+    public async Task Unlinked_vacancies_never_appear()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+        await CreateVacancy("Tester", "Tests the backoffice.", companyId: null, isActive: false);
+
+        var page = await GetPage();
+
+        var company = Assert.Single(page.QuerySelectorAll(".company"));
+        Assert.Equal(["Backend developer"], VacancyTitlesOf(company));
+        Assert.DoesNotContain("Tester", page.Body!.TextContent);
+    }
+
+    [Fact]
+    public async Task When_no_company_has_an_active_vacancy_a_short_message_is_shown()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Designer", "Designs the backoffice.", acme, isActive: false);
+
+        var page = await GetPage();
+
+        Assert.Empty(page.QuerySelectorAll(".company"));
+        Assert.Equal("There are no vacancies at the moment.", page.QuerySelector(".no-vacancies")?.TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task The_message_for_no_vacancies_is_not_shown_when_a_company_is_listed()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+
+        var page = await GetPage();
+
+        Assert.Null(page.QuerySelector(".no-vacancies"));
+    }
+
     private static string[] CompanyNamesOf(IDocument page) =>
         page.QuerySelectorAll(".company .company-name").Select(name => name.TextContent.Trim()).ToArray();
 

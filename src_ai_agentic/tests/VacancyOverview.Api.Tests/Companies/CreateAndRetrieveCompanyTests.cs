@@ -116,18 +116,48 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
             await ErrorKeysOf(response));
     }
 
-    [Fact]
-    public async Task A_company_with_a_name_over_its_maximum_length_is_rejected()
+    [Theory]
+    [InlineData("name", 200)]
+    [InlineData("address.street", 200)]
+    [InlineData("address.houseNumber", 10)]
+    [InlineData("address.postalCode", 10)]
+    [InlineData("address.city", 100)]
+    public async Task A_field_at_its_maximum_length_after_trimming_is_accepted(string field, int maximum)
     {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name = new string('x', 201),
-            address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-        });
+        var response = await _client.PostAsJsonAsync("/companies", CompanyWith(field, $"  {new string('x', maximum)}  "));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var value = field == "name" ? body.GetProperty("name") : body.GetProperty("address").GetProperty(field["address.".Length..]);
+        Assert.Equal(maximum, value.GetString()!.Length);
+    }
+
+    [Theory]
+    [InlineData("name", 201)]
+    [InlineData("address.street", 201)]
+    [InlineData("address.houseNumber", 11)]
+    [InlineData("address.postalCode", 11)]
+    [InlineData("address.city", 101)]
+    public async Task A_field_one_over_its_maximum_length_is_rejected(string field, int length)
+    {
+        var response = await _client.PostAsJsonAsync("/companies", CompanyWith(field, new string('x', length)));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["name"], await ErrorKeysOf(response));
+        Assert.Equal([field], await ErrorKeysOf(response));
     }
+
+    /// <summary>A valid Company, except that <paramref name="field"/> (an API field name) has <paramref name="value"/>.</summary>
+    private static object CompanyWith(string field, string value) => new
+    {
+        name = field == "name" ? value : "Acme",
+        address = new
+        {
+            street = field == "address.street" ? value : "Coolsingel",
+            houseNumber = field == "address.houseNumber" ? value : "40",
+            postalCode = field == "address.postalCode" ? value : "3011 AD",
+            city = field == "address.city" ? value : "Rotterdam",
+        },
+    };
 
     private static async Task<string[]> ErrorKeysOf(HttpResponseMessage response)
     {

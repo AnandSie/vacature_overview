@@ -8,7 +8,7 @@ namespace VacancyOverview.Api.Controllers;
 public sealed class CompaniesController : ControllerBase
 {
     [HttpPost]
-    [ProducesResponseType<CompanyResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<CompanyResponse>(StatusCodes.Status201Created, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<CompanyResponse>> Create(
         CompanyRequest request,
@@ -20,7 +20,7 @@ public sealed class CompaniesController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [ProducesResponseType<CompanyResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<CompanyResponse>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<CompanyResponse>> GetById(
         Guid id,

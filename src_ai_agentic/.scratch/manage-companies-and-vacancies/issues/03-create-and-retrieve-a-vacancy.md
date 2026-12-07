@@ -4,12 +4,16 @@
 
 **Blocked by:** 01 (Create and retrieve a Company)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Vacancy is a rich entity (its own aggregate) with a domain-generated Guid id
-- [ ] `POST /vacancies` with a valid title and description returns `201`, a `Location` header pointing at the new Vacancy, and the body `{ id, title, description }`
-- [ ] `GET /vacancies/{id}` returns `200` with the Vacancy; an unknown id returns `404` ProblemDetails
-- [ ] Title and description are trimmed; empty or whitespace-only values are rejected
-- [ ] Maximum lengths are enforced after trimming: title 200, description 4000 (boundary tested)
-- [ ] Invalid input returns `400` ValidationProblemDetails listing every failed field at once, through the same domain rules and global handler as Companies
-- [ ] The Vacancy table is added by a new EF Core migration
+- [x] Vacancy is a rich entity (its own aggregate) with a domain-generated Guid id
+- [x] `POST /vacancies` with a valid title and description returns `201`, a `Location` header pointing at the new Vacancy, and the body `{ id, title, description }`
+- [x] `GET /vacancies/{id}` returns `200` with the Vacancy; an unknown id returns `404` ProblemDetails
+- [x] Title and description are trimmed; empty or whitespace-only values are rejected
+- [x] Maximum lengths are enforced after trimming: title 200, description 4000 (boundary tested)
+- [x] Invalid input returns `400` ValidationProblemDetails listing every failed field at once, through the same domain rules and global handler as Companies
+- [x] The Vacancy table is added by a new EF Core migration
+
+## Comments
+
+Resolved on `main` by `/implement-spec`; code-review fixes in `52c1141`.

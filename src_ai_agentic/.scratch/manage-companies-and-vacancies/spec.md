@@ -1,6 +1,6 @@
 # Spec: Manage Companies and Vacancies through a REST API
 
-Status: ready-for-agent
+Status: resolved
 
 Source: User Story 1 ("Als een backoffice medewerker wil ik bedrijven en vacatures beheren door middel van een REST API"). Vocabulary follows `GLOSSARY.md`; decisions respect ADR 0001–0003 in `docs/adr/`.
 
@@ -153,3 +153,7 @@ A REST API through which a Backoffice Employee can create, read, update and dele
 - This folder (`src_ai_agentic/`) is the solution root. Git runs from the parent folder; keep all work inside this folder.
 - The glossary terms Company, Address, Vacancy and Backoffice Employee are canonical. Don't introduce synonyms such as Job, Employer or Location in code.
 - Later user stories are expected; this spec deliberately designs for Story 1 only.
+
+## Comments
+
+Resolved on `main` by `/implement-spec`: 01 `a3a0689`, 03 `e98b7d1`, 02 `a87c893`, 04 `51afc67`, 05 `bd42866`; code-review fixes `52c1141` (case-insensitive ordering, malformed-body errors keyed by API field name, HTTP max-length coverage, naming).

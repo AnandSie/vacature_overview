@@ -4,12 +4,16 @@
 
 **Blocked by:** 01 (Create and retrieve a Company)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `GET /companies` returns `200` with all Companies ordered by name; an empty list when none exist
-- [ ] `PUT /companies/{id}` with a full name and Address replaces the Company and returns `204`; a subsequent `GET` shows the new values
-- [ ] The Address is replaced as a whole on update
-- [ ] An update is validated with exactly the same rules as a create and returns `400` ValidationProblemDetails with every failed field
-- [ ] `PUT` on an unknown id returns `404`
-- [ ] `DELETE /companies/{id}` returns `204`, after which `GET` returns `404`
-- [ ] `DELETE` on an unknown id returns `404`
+- [x] `GET /companies` returns `200` with all Companies ordered by name; an empty list when none exist
+- [x] `PUT /companies/{id}` with a full name and Address replaces the Company and returns `204`; a subsequent `GET` shows the new values
+- [x] The Address is replaced as a whole on update
+- [x] An update is validated with exactly the same rules as a create and returns `400` ValidationProblemDetails with every failed field
+- [x] `PUT` on an unknown id returns `404`
+- [x] `DELETE /companies/{id}` returns `204`, after which `GET` returns `404`
+- [x] `DELETE` on an unknown id returns `404`
+
+## Comments
+
+Resolved on `main` by `/implement-spec`; code-review fixes in `52c1141`.

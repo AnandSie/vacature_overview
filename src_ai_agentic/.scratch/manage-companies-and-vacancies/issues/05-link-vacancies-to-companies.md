@@ -4,13 +4,17 @@
 
 **Blocked by:** 02 (List, update and delete Companies), 04 (List, update and delete Vacancies)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Vacancy gains an optional `companyId`, included in every Vacancy response as `{ id, title, description, companyId }` (null when unlinked); Company details are not embedded
-- [ ] `POST /vacancies` accepts an optional `companyId`; omitting it or sending null creates an unlinked Vacancy
-- [ ] `PUT /vacancies/{id}` can link an unlinked Vacancy, relink it to a different Company, and unlink it with `companyId: null`
-- [ ] A create or update with a `companyId` that matches no Company returns `400` ValidationProblemDetails with an error on `companyId`; the existence check happens in the Application layer
-- [ ] Vacancy refers to its Company by id only (no navigation into the Company aggregate); the foreign key is nullable and added by a new EF Core migration
-- [ ] Deleting a Company also deletes the Vacancies linked to it (cascade)
-- [ ] Deleting a Company leaves unlinked Vacancies and Vacancies linked to other Companies untouched
-- [ ] Deleting a Vacancy leaves its Company untouched
+- [x] Vacancy gains an optional `companyId`, included in every Vacancy response as `{ id, title, description, companyId }` (null when unlinked); Company details are not embedded
+- [x] `POST /vacancies` accepts an optional `companyId`; omitting it or sending null creates an unlinked Vacancy
+- [x] `PUT /vacancies/{id}` can link an unlinked Vacancy, relink it to a different Company, and unlink it with `companyId: null`
+- [x] A create or update with a `companyId` that matches no Company returns `400` ValidationProblemDetails with an error on `companyId`; the existence check happens in the Application layer
+- [x] Vacancy refers to its Company by id only (no navigation into the Company aggregate); the foreign key is nullable and added by a new EF Core migration
+- [x] Deleting a Company also deletes the Vacancies linked to it (cascade)
+- [x] Deleting a Company leaves unlinked Vacancies and Vacancies linked to other Companies untouched
+- [x] Deleting a Vacancy leaves its Company untouched
+
+## Comments
+
+Resolved on `main` by `/implement-spec`; code-review fixes in `52c1141`.

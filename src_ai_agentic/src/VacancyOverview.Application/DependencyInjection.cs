@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddScoped<GetCompanyHandler>();
         services.AddScoped<ListCompaniesHandler>();
         services.AddScoped<UpdateCompanyHandler>();
+        services.AddScoped<DeleteCompanyHandler>();
         return services;
     }
 }

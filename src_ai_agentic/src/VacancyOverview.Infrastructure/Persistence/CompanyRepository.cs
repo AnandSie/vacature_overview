@@ -8,6 +8,8 @@ internal sealed class CompanyRepository(VacancyOverviewDbContext dbContext) : IC
 {
     public void Add(Company company) => dbContext.Companies.Add(company);
 
+    public void Remove(Company company) => dbContext.Companies.Remove(company);
+
     public Task<Company?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Companies.SingleOrDefaultAsync(company => company.Id == id, cancellationToken);
 

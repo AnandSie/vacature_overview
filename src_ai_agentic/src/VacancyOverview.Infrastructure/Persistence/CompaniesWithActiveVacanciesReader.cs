@@ -17,7 +17,7 @@ internal sealed class CompaniesWithActiveVacanciesReader(VacancyOverviewDbContex
                     company.Address.PostalCode,
                     company.Address.City),
                 dbContext.Vacancies
-                    .Where(vacancy => vacancy.CompanyId == company.Id)
+                    .Where(vacancy => vacancy.CompanyId == company.Id && vacancy.IsActive)
                     .Select(vacancy => new CompanyWithActiveVacancies.ActiveVacancy(vacancy.Title, vacancy.Description))
                     .ToList()))
             .ToListAsync(cancellationToken);

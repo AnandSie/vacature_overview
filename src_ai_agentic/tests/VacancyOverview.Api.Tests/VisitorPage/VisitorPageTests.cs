@@ -37,6 +37,22 @@ public sealed class VisitorPageTests : IDisposable
         Assert.Equal("Builds the vacancy API.", TextOf(vacancy, ".vacancy-description"));
     }
 
+    [Fact]
+    public async Task A_company_with_active_and_inactive_vacancies_shows_only_its_active_ones()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+        await CreateVacancy("Designer", "Designs the backoffice.", acme, isActive: false);
+
+        var page = await GetPage();
+
+        var company = Assert.Single(page.QuerySelectorAll(".company"));
+        Assert.Equal(["Backend developer"], VacancyTitlesOf(company));
+    }
+
+    private static string[] VacancyTitlesOf(IElement company) =>
+        company.QuerySelectorAll(".vacancy .vacancy-title").Select(title => title.TextContent.Trim()).ToArray();
+
     private async Task<IDocument> GetPage()
     {
         var response = await _client.GetAsync("/");

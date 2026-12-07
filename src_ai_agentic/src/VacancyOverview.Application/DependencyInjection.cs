@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using VacancyOverview.Application.Companies;
+using VacancyOverview.Application.Vacancies;
 
 namespace VacancyOverview.Application;
 
@@ -12,6 +13,9 @@ public static class DependencyInjection
         services.AddScoped<ListCompaniesHandler>();
         services.AddScoped<UpdateCompanyHandler>();
         services.AddScoped<DeleteCompanyHandler>();
+
+        services.AddScoped<CreateVacancyHandler>();
+        services.AddScoped<GetVacancyHandler>();
         return services;
     }
 }

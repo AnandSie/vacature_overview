@@ -56,6 +56,24 @@ namespace VacancyOverview.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Companies", (string)null);
                 });
+
+            modelBuilder.Entity("VacancyOverview.Domain.Vacancies.Vacancy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vacancies", (string)null);
+                });
 #pragma warning restore 612, 618
         }
     }

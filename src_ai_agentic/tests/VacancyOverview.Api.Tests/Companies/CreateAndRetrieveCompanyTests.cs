@@ -70,4 +70,69 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(404, body.GetProperty("status").GetInt32());
     }
+
+    [Fact]
+    public async Task Creating_a_company_trims_every_field()
+    {
+        var response = await _client.PostAsJsonAsync("/companies", new
+        {
+            name = "  Acme ",
+            address = new { street = " Coolsingel", houseNumber = "40 ", postalCode = " 3011 AD ", city = "\tRotterdam" },
+        });
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Acme", body.GetProperty("name").GetString());
+        var address = body.GetProperty("address");
+        Assert.Equal("Coolsingel", address.GetProperty("street").GetString());
+        Assert.Equal("40", address.GetProperty("houseNumber").GetString());
+        Assert.Equal("3011 AD", address.GetProperty("postalCode").GetString());
+        Assert.Equal("Rotterdam", address.GetProperty("city").GetString());
+    }
+
+    [Fact]
+    public async Task Invalid_input_returns_400_listing_every_failed_field_by_api_name()
+    {
+        var response = await _client.PostAsJsonAsync("/companies", new
+        {
+            name = "   ",
+            address = new { street = "", houseNumber = new string('9', 11), postalCode = (string?)null, city = "Rotterdam" },
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(
+            ["address.houseNumber", "address.postalCode", "address.street", "name"],
+            await ErrorKeysOf(response));
+    }
+
+    [Fact]
+    public async Task An_empty_body_is_rejected_by_the_domain_rules_for_every_field()
+    {
+        var response = await _client.PostAsJsonAsync("/companies", new { });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            ["address.city", "address.houseNumber", "address.postalCode", "address.street", "name"],
+            await ErrorKeysOf(response));
+    }
+
+    [Fact]
+    public async Task A_company_with_a_name_over_its_maximum_length_is_rejected()
+    {
+        var response = await _client.PostAsJsonAsync("/companies", new
+        {
+            name = new string('x', 201),
+            address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["name"], await ErrorKeysOf(response));
+    }
+
+    private static async Task<string[]> ErrorKeysOf(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(400, body.GetProperty("status").GetInt32());
+        return body.GetProperty("errors").EnumerateObject().Select(error => error.Name).Order().ToArray();
+    }
 }

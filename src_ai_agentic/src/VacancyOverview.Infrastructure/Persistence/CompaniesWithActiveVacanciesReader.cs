@@ -1,0 +1,24 @@
+using Microsoft.EntityFrameworkCore;
+using VacancyOverview.Application.ActiveVacancies;
+
+namespace VacancyOverview.Infrastructure.Persistence;
+
+internal sealed class CompaniesWithActiveVacanciesReader(VacancyOverviewDbContext dbContext)
+    : ICompaniesWithActiveVacanciesReader
+{
+    public async Task<IReadOnlyList<CompanyWithActiveVacancies>> ListAsync(CancellationToken cancellationToken) =>
+        await dbContext.Companies
+            .AsNoTracking()
+            .Select(company => new CompanyWithActiveVacancies(
+                company.Name,
+                new CompanyWithActiveVacancies.CompanyAddress(
+                    company.Address.Street,
+                    company.Address.HouseNumber,
+                    company.Address.PostalCode,
+                    company.Address.City),
+                dbContext.Vacancies
+                    .Where(vacancy => vacancy.CompanyId == company.Id)
+                    .Select(vacancy => new CompanyWithActiveVacancies.ActiveVacancy(vacancy.Title, vacancy.Description))
+                    .ToList()))
+            .ToListAsync(cancellationToken);
+}

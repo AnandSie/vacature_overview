@@ -1,0 +1,38 @@
+@page "/"
+@model IndexModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vacancies</title>
+    <style>
+        body { font-family: sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        .company { border-top: 1px solid #ccc; margin-top: 1rem; padding-top: 1rem; }
+        .company-address { font-style: normal; }
+        .vacancy { margin-left: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Vacancies</h1>
+    @foreach (var company in Model.Companies)
+    {
+        <section class="company">
+            <h2 class="company-name">@company.Name</h2>
+            <address class="company-address">
+                <span class="street">@company.Address.Street</span>
+                <span class="house-number">@company.Address.HouseNumber</span><br>
+                <span class="postal-code">@company.Address.PostalCode</span>
+                <span class="city">@company.Address.City</span>
+            </address>
+            @foreach (var vacancy in company.Vacancies)
+            {
+                <article class="vacancy">
+                    <h3 class="vacancy-title">@vacancy.Title</h3>
+                    <p class="vacancy-description">@vacancy.Description</p>
+                </article>
+            }
+        </section>
+    }
+</body>
+</html>

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using VacancyOverview.Application.Companies;
+using VacancyOverview.Application.Vacancies;
 using VacancyOverview.Infrastructure.Persistence;
 
 namespace VacancyOverview.Infrastructure;
@@ -24,6 +25,8 @@ public static class DependencyInjection
         });
 
         services.AddScoped<ICompanyRepository, CompanyRepository>();
+
+        services.AddScoped<IVacancyRepository, VacancyRepository>();
         return services;
     }
 

@@ -10,7 +10,7 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void A_vacancy_created_without_a_company_is_unlinked()
     {
-        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", companyId: null);
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: false);
 
         Assert.Null(vacancy.CompanyId);
     }
@@ -18,7 +18,7 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void A_vacancy_created_with_a_company_is_linked_to_it()
     {
-        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme);
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: false);
 
         Assert.Equal(Acme, vacancy.CompanyId);
     }
@@ -26,9 +26,9 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void Updating_an_unlinked_vacancy_with_a_company_links_it()
     {
-        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", companyId: null);
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: false);
 
-        vacancy.Update("Backend developer", "Builds the API.", Acme);
+        vacancy.Update("Backend developer", "Builds the API.", Acme, isActive: false);
 
         Assert.Equal(Acme, vacancy.CompanyId);
     }
@@ -36,9 +36,9 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void Updating_a_linked_vacancy_with_another_company_relinks_it()
     {
-        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme);
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: false);
 
-        vacancy.Update("Backend developer", "Builds the API.", Mango);
+        vacancy.Update("Backend developer", "Builds the API.", Mango, isActive: false);
 
         Assert.Equal(Mango, vacancy.CompanyId);
     }
@@ -46,9 +46,9 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void Updating_a_linked_vacancy_without_a_company_unlinks_it()
     {
-        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme);
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: false);
 
-        vacancy.Update("Backend developer", "Builds the API.", companyId: null);
+        vacancy.Update("Backend developer", "Builds the API.", companyId: null, isActive: false);
 
         Assert.Null(vacancy.CompanyId);
     }
@@ -56,9 +56,9 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void A_rejected_update_leaves_the_link_unchanged()
     {
-        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme);
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: false);
 
-        Assert.Throws<DomainValidationException>(() => vacancy.Update(" ", "Builds the API.", Mango));
+        Assert.Throws<DomainValidationException>(() => vacancy.Update(" ", "Builds the API.", Mango, isActive: false));
 
         Assert.Equal(Acme, vacancy.CompanyId);
     }

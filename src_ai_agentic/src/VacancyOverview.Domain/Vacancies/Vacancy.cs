@@ -9,12 +9,13 @@ public sealed class Vacancy
     public const int TitleMaximumLength = 200;
     public const int DescriptionMaximumLength = 4000;
 
-    private Vacancy(Guid id, string title, string description, Guid? companyId)
+    private Vacancy(Guid id, string title, string description, Guid? companyId, bool isActive)
     {
         Id = id;
         Title = title;
         Description = description;
         CompanyId = companyId;
+        IsActive = isActive;
     }
 
     // Used only when the persistence layer materialises a stored Vacancy.
@@ -31,15 +32,18 @@ public sealed class Vacancy
     /// <summary>The id of the Company this Vacancy is linked to, or <c>null</c> when it is unlinked.</summary>
     public Guid? CompanyId { get; private set; }
 
+    /// <summary>Whether this is an Active Vacancy, shown to Visitors.</summary>
+    public bool IsActive { get; private set; }
+
     /// <summary>
     /// Creates a Vacancy with a new id, linked to <paramref name="companyId"/> or unlinked when it is
     /// <c>null</c>. Every text field is trimmed and checked; all failures are reported together in one
     /// <see cref="DomainValidationException"/>. Whether the Company exists is not checked here.
     /// </summary>
-    public static Vacancy Create(string? title, string? description, Guid? companyId)
+    public static Vacancy Create(string? title, string? description, Guid? companyId, bool? isActive)
     {
         var (validTitle, validDescription) = Validate(title, description);
-        return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId);
+        return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId, isActive ?? false);
     }
 
     /// <summary>
@@ -47,10 +51,11 @@ public sealed class Vacancy
     /// <see cref="Create"/>. A <c>null</c> <paramref name="companyId"/> unlinks the Vacancy.
     /// When any field fails, nothing changes.
     /// </summary>
-    public void Update(string? title, string? description, Guid? companyId)
+    public void Update(string? title, string? description, Guid? companyId, bool? isActive)
     {
         (Title, Description) = Validate(title, description);
         CompanyId = companyId;
+        IsActive = isActive ?? false;
     }
 
     private static (string Title, string Description) Validate(string? title, string? description)

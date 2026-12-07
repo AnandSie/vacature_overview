@@ -11,6 +11,9 @@ internal sealed class CompanyRepository(VacancyOverviewDbContext dbContext) : IC
     public Task<Company?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Companies.SingleOrDefaultAsync(company => company.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<Company>> ListOrderedByNameAsync(CancellationToken cancellationToken) =>
+        await dbContext.Companies.AsNoTracking().OrderBy(company => company.Name).ToListAsync(cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken) =>
         dbContext.SaveChangesAsync(cancellationToken);
 }

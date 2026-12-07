@@ -7,6 +7,13 @@ namespace VacancyOverview.Api.Controllers;
 [Route("companies")]
 public sealed class CompaniesController : ControllerBase
 {
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<CompanyResponse>>(StatusCodes.Status200OK, "application/json")]
+    public async Task<ActionResult<IReadOnlyList<CompanyResponse>>> List(
+        [FromServices] ListCompaniesHandler handler,
+        CancellationToken cancellationToken) =>
+        Ok(await handler.HandleAsync(cancellationToken));
+
     [HttpPost]
     [ProducesResponseType<CompanyResponse>(StatusCodes.Status201Created, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

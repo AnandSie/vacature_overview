@@ -8,5 +8,8 @@ public interface ICompanyRepository
 
     Task<Company?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <returns>Every Company, ordered by name.</returns>
+    Task<IReadOnlyList<Company>> ListOrderedByNameAsync(CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

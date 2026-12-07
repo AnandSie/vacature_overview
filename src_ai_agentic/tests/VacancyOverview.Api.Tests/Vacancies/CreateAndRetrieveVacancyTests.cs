@@ -20,6 +20,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
     {
         title = "Backend developer",
         description = "Builds and maintains the vacancy API.",
+        isActive = false,
     };
 
     [Fact]
@@ -70,6 +71,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
         {
             title = "  Backend developer ",
             description = "\tBuilds and maintains the vacancy API.\n",
+            isActive = false,
         });
 
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -84,6 +86,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
         {
             title = "   ",
             description = new string('x', 4001),
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -97,7 +100,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
         var response = await _client.PostAsJsonAsync("/vacancies", new { });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["description", "title"], await ErrorKeysOf(response));
+        Assert.Equal(["description", "isActive", "title"], await ErrorKeysOf(response));
     }
 
     [Theory]
@@ -110,6 +113,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
         {
             title = $"  {new string('t', titleLength)}  ",
             description = $"  {new string('d', descriptionLength)}  ",
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -128,6 +132,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
         {
             title = field == "title" ? tooLong : "Backend developer",
             description = field == "description" ? tooLong : "Builds and maintains the vacancy API.",
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

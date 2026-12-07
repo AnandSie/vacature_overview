@@ -66,6 +66,41 @@ public sealed class MarkVacancyActiveTests : IDisposable
         Assert.Equal(after, IsActiveOf(await GetVacancy(id)));
     }
 
+    [Fact]
+    public async Task Creating_a_vacancy_without_an_active_state_returns_400_on_is_active_with_the_other_failed_fields()
+    {
+        var response = await _client.PostAsJsonAsync("/vacancies", new
+        {
+            title = " ",
+            description = "Builds the vacancy API.",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(["isActive", "title"], await ErrorKeysOf(response));
+        Assert.Equal(0, (await _client.GetFromJsonAsync<JsonElement>("/vacancies")).GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Updating_a_vacancy_without_an_active_state_returns_400_on_is_active_and_changes_nothing()
+    {
+        var acme = await CreateCompany("Acme");
+        var id = await CreateVacancy("Backend developer", acme, isActive: true);
+
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new
+        {
+            title = "Frontend developer",
+            description = "Builds the backoffice screens.",
+            companyId = acme,
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["isActive"], await ErrorKeysOf(response));
+        var vacancy = await GetVacancy(id);
+        Assert.Equal("Backend developer", vacancy.GetProperty("title").GetString());
+        Assert.True(IsActiveOf(vacancy));
+    }
+
     private Task<HttpResponseMessage> UpdateVacancy(Guid id, Guid? companyId, bool isActive) =>
         _client.PutAsJsonAsync($"/vacancies/{id}", new
         {
@@ -86,6 +121,13 @@ public sealed class MarkVacancyActiveTests : IDisposable
         });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+    }
+
+    private static async Task<string[]> ErrorKeysOf(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(400, body.GetProperty("status").GetInt32());
+        return body.GetProperty("errors").EnumerateObject().Select(error => error.Name).Order().ToArray();
     }
 
     private static bool IsActiveOf(JsonElement vacancy) => vacancy.GetProperty("isActive").GetBoolean();

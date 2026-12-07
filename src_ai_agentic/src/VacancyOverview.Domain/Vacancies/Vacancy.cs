@@ -9,6 +9,8 @@ public sealed class Vacancy
     public const int TitleMaximumLength = 200;
     public const int DescriptionMaximumLength = 4000;
 
+    private const string IsActiveField = "isActive";
+
     private Vacancy(Guid id, string title, string description, Guid? companyId, bool isActive)
     {
         Id = id;
@@ -42,8 +44,8 @@ public sealed class Vacancy
     /// </summary>
     public static Vacancy Create(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        var (validTitle, validDescription) = Validate(title, description);
-        return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId, isActive ?? false);
+        var (validTitle, validDescription, validIsActive) = Validate(title, description, isActive);
+        return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId, validIsActive);
     }
 
     /// <summary>
@@ -53,18 +55,19 @@ public sealed class Vacancy
     /// </summary>
     public void Update(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        (Title, Description) = Validate(title, description);
+        (Title, Description, IsActive) = Validate(title, description, isActive);
         CompanyId = companyId;
-        IsActive = isActive ?? false;
     }
 
-    private static (string Title, string Description) Validate(string? title, string? description)
+    private static (string Title, string Description, bool IsActive) Validate(
+        string? title, string? description, bool? isActive)
     {
         var errors = new ValidationErrors();
         var validTitle = errors.RequiredText(title, "title", TitleMaximumLength);
         var validDescription = errors.RequiredText(description, "description", DescriptionMaximumLength);
+        var validIsActive = errors.Required(isActive, IsActiveField);
         errors.ThrowIfAny();
 
-        return (validTitle, validDescription);
+        return (validTitle, validDescription, validIsActive);
     }
 }

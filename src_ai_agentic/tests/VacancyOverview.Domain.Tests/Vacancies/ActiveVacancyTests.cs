@@ -27,4 +27,35 @@ public sealed class ActiveVacancyTests
 
         Assert.Equal(after, vacancy.IsActive);
     }
+
+    [Fact]
+    public void A_missing_active_state_is_rejected_on_create()
+    {
+        var exception = Assert.Throws<DomainValidationException>(
+            () => Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: null));
+
+        Assert.Equal(["isActive"], exception.Errors.Keys);
+    }
+
+    [Fact]
+    public void A_missing_active_state_is_reported_together_with_the_other_failed_fields()
+    {
+        var exception = Assert.Throws<DomainValidationException>(
+            () => Vacancy.Create(" ", "Builds the API.", Acme, isActive: null));
+
+        Assert.Equal(["isActive", "title"], exception.Errors.Keys.Order());
+    }
+
+    [Fact]
+    public void An_update_without_an_active_state_is_rejected_and_changes_nothing()
+    {
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: true);
+
+        var exception = Assert.Throws<DomainValidationException>(
+            () => vacancy.Update("Frontend developer", "Builds the API.", Acme, isActive: null));
+
+        Assert.Equal(["isActive"], exception.Errors.Keys);
+        Assert.Equal("Backend developer", vacancy.Title);
+        Assert.True(vacancy.IsActive);
+    }
 }

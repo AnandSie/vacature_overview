@@ -71,6 +71,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
         {
             title = "  Frontend developer ",
             description = "\tBuilds the backoffice screens.\n",
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -89,6 +90,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
         {
             title = new string('x', 201),
             description = "   ",
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -107,7 +109,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
         var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new { });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["description", "title"], await ErrorKeysOf(response));
+        Assert.Equal(["description", "isActive", "title"], await ErrorKeysOf(response));
     }
 
     [Fact]
@@ -117,6 +119,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
         {
             title = "Frontend developer",
             description = "Builds the backoffice screens.",
+            isActive = false,
         });
 
         await AssertNotFoundProblem(response);
@@ -177,7 +180,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
 
     private async Task<Guid> CreateVacancy(string title, string description)
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new { title, description });
+        var response = await _client.PostAsJsonAsync("/vacancies", new { title, description, isActive = false });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
     }

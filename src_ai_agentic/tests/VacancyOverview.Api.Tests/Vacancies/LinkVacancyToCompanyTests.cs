@@ -23,6 +23,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
         {
             title = "Backend developer",
             description = "Builds the vacancy API.",
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -49,6 +50,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
             title = "Backend developer",
             description = "Builds the vacancy API.",
             companyId = acme,
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -82,6 +84,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
             title = "Backend developer",
             description = "Builds the vacancy API.",
             companyId = Guid.NewGuid(),
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -99,6 +102,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
             title = " ",
             description = "Builds the vacancy API.",
             companyId = Guid.NewGuid(),
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -152,6 +156,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
         {
             title = "Backend developer",
             description = "Builds the vacancy API.",
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -169,6 +174,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
             title = "Frontend developer",
             description = "Builds the backoffice screens.",
             companyId = Guid.NewGuid(),
+            isActive = false,
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -239,6 +245,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
             title = "Backend developer",
             description = "Builds the vacancy API.",
             companyId,
+            isActive = false,
         });
 
     private static Guid? CompanyIdOf(JsonElement vacancy)
@@ -268,6 +275,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
             title,
             description = $"Works as {title}.",
             companyId,
+            isActive = false,
         });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();

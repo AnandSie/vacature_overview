@@ -18,4 +18,10 @@ public class Company
         Name = name;
         Address = address;
     }
+
+    public void Update(string name, string address)
+    {
+        Name = name;
+        Address = address;
+    }
 }

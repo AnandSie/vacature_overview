@@ -6,6 +6,8 @@ public interface IVacancyRepository
 {
     void Add(Vacancy vacancy);
 
+    void Remove(Vacancy vacancy);
+
     Task<Vacancy?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     /// <returns>Every Vacancy, ordered by title.</returns>

@@ -54,4 +54,16 @@ public sealed class VacanciesController : ControllerBase
         var found = await handler.HandleAsync(id, request, cancellationToken);
         return found ? NoContent() : NotFound();
     }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<IActionResult> Delete(
+        Guid id,
+        [FromServices] DeleteVacancyHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var found = await handler.HandleAsync(id, cancellationToken);
+        return found ? NoContent() : NotFound();
+    }
 }

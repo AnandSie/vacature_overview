@@ -8,6 +8,8 @@ internal sealed class VacancyRepository(VacancyOverviewDbContext dbContext) : IV
 {
     public void Add(Vacancy vacancy) => dbContext.Vacancies.Add(vacancy);
 
+    public void Remove(Vacancy vacancy) => dbContext.Vacancies.Remove(vacancy);
+
     public Task<Vacancy?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Vacancies.SingleOrDefaultAsync(vacancy => vacancy.Id == id, cancellationToken);
 

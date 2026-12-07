@@ -108,6 +108,37 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
         await AssertNotFoundProblem(response);
     }
 
+    [Fact]
+    public async Task Deleting_a_vacancy_returns_204_after_which_it_is_not_found()
+    {
+        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+
+        var response = await _client.DeleteAsync($"/vacancies/{id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await AssertNotFoundProblem(await _client.GetAsync($"/vacancies/{id}"));
+    }
+
+    [Fact]
+    public async Task Deleting_a_vacancy_leaves_the_other_vacancies_listed()
+    {
+        var deleted = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+        var kept = await CreateVacancy("Tester", "Tests the vacancy API.");
+
+        await _client.DeleteAsync($"/vacancies/{deleted}");
+
+        var body = await (await _client.GetAsync("/vacancies")).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal([kept], body.EnumerateArray().Select(vacancy => vacancy.GetProperty("id").GetGuid()));
+    }
+
+    [Fact]
+    public async Task Deleting_an_unknown_vacancy_returns_404_problem_details()
+    {
+        var response = await _client.DeleteAsync($"/vacancies/{Guid.NewGuid()}");
+
+        await AssertNotFoundProblem(response);
+    }
+
     private async Task<JsonElement> GetVacancy(Guid id)
     {
         var response = await _client.GetAsync($"/vacancies/{id}");

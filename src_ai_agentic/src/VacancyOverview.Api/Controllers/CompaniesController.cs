@@ -37,4 +37,18 @@ public sealed class CompaniesController : ControllerBase
         var company = await handler.HandleAsync(id, cancellationToken);
         return company is null ? NotFound() : company;
     }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<IActionResult> Update(
+        Guid id,
+        CompanyRequest request,
+        [FromServices] UpdateCompanyHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var found = await handler.HandleAsync(id, request, cancellationToken);
+        return found ? NoContent() : NotFound();
+    }
 }

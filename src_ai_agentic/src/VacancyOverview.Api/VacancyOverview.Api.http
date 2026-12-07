@@ -1,0 +1,11 @@
+@VacancyOverview.Api_HostAddress = http://localhost:5169
+
+POST {{VacancyOverview.Api_HostAddress}}/companies
+Content-Type: application/json
+
+{
+  "name": "Acme",
+  "address": { "street": "Coolsingel", "houseNumber": "40", "postalCode": "3011 AD", "city": "Rotterdam" }
+}
+
+###

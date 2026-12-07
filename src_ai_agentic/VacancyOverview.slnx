@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VacancyOverview.Api/VacancyOverview.Api.csproj" />
+    <Project Path="src/VacancyOverview.Application/VacancyOverview.Application.csproj" />
+    <Project Path="src/VacancyOverview.Domain/VacancyOverview.Domain.csproj" />
+    <Project Path="src/VacancyOverview.Infrastructure/VacancyOverview.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VacancyOverview.Api.Tests/VacancyOverview.Api.Tests.csproj" />
+    <Project Path="tests/VacancyOverview.Domain.Tests/VacancyOverview.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

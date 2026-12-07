@@ -1,16 +1,20 @@
 namespace VacancyOverview.Domain.Vacancies;
 
-/// <summary>A job opening described by a title and a description.</summary>
+/// <summary>
+/// A job opening described by a title and a description. It may be linked to one Company,
+/// which it refers to by id only.
+/// </summary>
 public sealed class Vacancy
 {
     public const int TitleMaximumLength = 200;
     public const int DescriptionMaximumLength = 4000;
 
-    private Vacancy(Guid id, string title, string description)
+    private Vacancy(Guid id, string title, string description, Guid? companyId)
     {
         Id = id;
         Title = title;
         Description = description;
+        CompanyId = companyId;
     }
 
     // Used only when the persistence layer materialises a stored Vacancy.
@@ -24,23 +28,29 @@ public sealed class Vacancy
     public string Title { get; private set; }
     public string Description { get; private set; }
 
+    /// <summary>The id of the Company this Vacancy is linked to, or <c>null</c> when it is unlinked.</summary>
+    public Guid? CompanyId { get; private set; }
+
     /// <summary>
-    /// Creates a Vacancy with a new id. Every field is trimmed and checked; all failures are
-    /// reported together in one <see cref="DomainValidationException"/>.
+    /// Creates a Vacancy with a new id, linked to <paramref name="companyId"/> or unlinked when it is
+    /// <c>null</c>. Every text field is trimmed and checked; all failures are reported together in one
+    /// <see cref="DomainValidationException"/>. Whether the Company exists is not checked here.
     /// </summary>
-    public static Vacancy Create(string? title, string? description)
+    public static Vacancy Create(string? title, string? description, Guid? companyId)
     {
         var (validTitle, validDescription) = Validate(title, description);
-        return new Vacancy(Guid.NewGuid(), validTitle, validDescription);
+        return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId);
     }
 
     /// <summary>
-    /// Replaces the title and description, checked by exactly the same rules as <see cref="Create"/>.
+    /// Replaces the title, description and Company link, checked by exactly the same rules as
+    /// <see cref="Create"/>. A <c>null</c> <paramref name="companyId"/> unlinks the Vacancy.
     /// When any field fails, nothing changes.
     /// </summary>
-    public void Update(string? title, string? description)
+    public void Update(string? title, string? description, Guid? companyId)
     {
         (Title, Description) = Validate(title, description);
+        CompanyId = companyId;
     }
 
     private static (string Title, string Description) Validate(string? title, string? description)

@@ -62,6 +62,9 @@ namespace VacancyOverview.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -72,7 +75,17 @@ namespace VacancyOverview.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CompanyId");
+
                     b.ToTable("Vacancies", (string)null);
+                });
+
+            modelBuilder.Entity("VacancyOverview.Domain.Vacancies.Vacancy", b =>
+                {
+                    b.HasOne("VacancyOverview.Domain.Companies.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618
         }

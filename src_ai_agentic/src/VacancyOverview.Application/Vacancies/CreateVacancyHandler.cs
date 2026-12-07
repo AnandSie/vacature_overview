@@ -1,12 +1,17 @@
+using VacancyOverview.Application.Companies;
 using VacancyOverview.Domain.Vacancies;
 
 namespace VacancyOverview.Application.Vacancies;
 
-public sealed class CreateVacancyHandler(IVacancyRepository vacancies)
+public sealed class CreateVacancyHandler(IVacancyRepository vacancies, ICompanyRepository companies)
 {
     public async Task<VacancyResponse> HandleAsync(VacancyRequest request, CancellationToken cancellationToken)
     {
-        var vacancy = Vacancy.Create(request.Title, request.Description);
+        var vacancy = await LinkedCompany.CheckedAsync(
+            companies,
+            request.CompanyId,
+            () => Vacancy.Create(request.Title, request.Description, request.CompanyId),
+            cancellationToken);
 
         vacancies.Add(vacancy);
         await vacancies.SaveChangesAsync(cancellationToken);

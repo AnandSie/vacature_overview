@@ -7,8 +7,8 @@ public sealed class VacancyTests
     [Fact]
     public void Creating_a_vacancy_gives_it_a_new_id()
     {
-        var first = Vacancy.Create("Backend developer", "Builds the API.");
-        var second = Vacancy.Create("Backend developer", "Builds the API.");
+        var first = Vacancy.Create("Backend developer", "Builds the API.", companyId: null);
+        var second = Vacancy.Create("Backend developer", "Builds the API.", companyId: null);
 
         Assert.NotEqual(Guid.Empty, first.Id);
         Assert.NotEqual(first.Id, second.Id);
@@ -17,7 +17,7 @@ public sealed class VacancyTests
     [Fact]
     public void Creating_a_vacancy_trims_every_field()
     {
-        var vacancy = Vacancy.Create("  Backend developer ", "\tBuilds the API.\n");
+        var vacancy = Vacancy.Create("  Backend developer ", "\tBuilds the API.\n", companyId: null);
 
         Assert.Equal("Backend developer", vacancy.Title);
         Assert.Equal("Builds the API.", vacancy.Description);
@@ -30,7 +30,7 @@ public sealed class VacancyTests
     public void A_blank_title_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.Create(blank, "Builds the API."));
+            () => Vacancy.Create(blank, "Builds the API.", companyId: null));
 
         Assert.Equal(["title"], exception.Errors.Keys);
     }
@@ -40,14 +40,14 @@ public sealed class VacancyTests
     public void A_blank_description_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.Create("Backend developer", blank));
+            () => Vacancy.Create("Backend developer", blank, companyId: null));
 
         Assert.Equal(["description"], exception.Errors.Keys);
     }
 
     private static Vacancy CreateWith(string field, string value) => Vacancy.Create(
         field == "title" ? value : "Backend developer",
-        field == "description" ? value : "Builds the API.");
+        field == "description" ? value : "Builds the API.", companyId: null);
 
     [Theory]
     [InlineData("title", 200)]
@@ -84,7 +84,7 @@ public sealed class VacancyTests
     public void Every_failed_field_is_reported_together()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.Create(" ", new string('x', 4001)));
+            () => Vacancy.Create(" ", new string('x', 4001), companyId: null));
 
         Assert.Equal(["description", "title"], exception.Errors.Keys.Order());
     }

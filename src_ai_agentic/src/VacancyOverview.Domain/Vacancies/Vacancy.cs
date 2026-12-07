@@ -30,11 +30,26 @@ public sealed class Vacancy
     /// </summary>
     public static Vacancy Create(string? title, string? description)
     {
+        var (validTitle, validDescription) = Validate(title, description);
+        return new Vacancy(Guid.NewGuid(), validTitle, validDescription);
+    }
+
+    /// <summary>
+    /// Replaces the title and description, checked by exactly the same rules as <see cref="Create"/>.
+    /// When any field fails, nothing changes.
+    /// </summary>
+    public void Update(string? title, string? description)
+    {
+        (Title, Description) = Validate(title, description);
+    }
+
+    private static (string Title, string Description) Validate(string? title, string? description)
+    {
         var errors = new ValidationErrors();
         var validTitle = errors.RequiredText(title, "title", TitleMaximumLength);
         var validDescription = errors.RequiredText(description, "description", DescriptionMaximumLength);
         errors.ThrowIfAny();
 
-        return new Vacancy(Guid.NewGuid(), validTitle, validDescription);
+        return (validTitle, validDescription);
     }
 }

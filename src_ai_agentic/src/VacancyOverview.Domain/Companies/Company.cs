@@ -21,6 +21,17 @@ public sealed class Company
     public string Name { get; private set; }
     public Address Address { get; private set; }
 
-    public static Company Create(string? name, string? street, string? houseNumber, string? postalCode, string? city) =>
-        new(Guid.NewGuid(), name!, Address.Create(street, houseNumber, postalCode, city));
+    /// <summary>
+    /// Creates a Company with a new id. Every field is trimmed and checked; all failures are
+    /// reported together in one <see cref="DomainValidationException"/>.
+    /// </summary>
+    public static Company Create(string? name, string? street, string? houseNumber, string? postalCode, string? city)
+    {
+        var errors = new ValidationErrors();
+        var validName = errors.RequiredText(name, "name");
+        var address = Address.Validate(errors, street, houseNumber, postalCode, city);
+        errors.ThrowIfAny();
+
+        return new Company(Guid.NewGuid(), validName, address);
+    }
 }

@@ -47,7 +47,8 @@ internal sealed class ValidationErrors
         }
     }
 
-    private void Add(string field, string message)
+    /// <summary>Records a failed rule for <paramref name="field"/>, keyed by its API name.</summary>
+    public void Add(string field, string message)
     {
         if (!_errors.TryGetValue(field, out var messages))
         {

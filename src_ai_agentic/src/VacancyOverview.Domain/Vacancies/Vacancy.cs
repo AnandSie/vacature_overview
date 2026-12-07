@@ -39,33 +39,40 @@ public sealed class Vacancy
 
     /// <summary>
     /// Creates a Vacancy with a new id, linked to <paramref name="companyId"/> or unlinked when it is
-    /// <c>null</c>. Every text field is trimmed and checked; all failures are reported together in one
+    /// <c>null</c>. Every text field is trimmed and checked. <paramref name="isActive"/> is required,
+    /// and only a linked Vacancy can be active. All failures are reported together in one
     /// <see cref="DomainValidationException"/>. Whether the Company exists is not checked here.
     /// </summary>
     public static Vacancy Create(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        var (validTitle, validDescription, validIsActive) = Validate(title, description, isActive);
+        var (validTitle, validDescription, validIsActive) = Validate(title, description, companyId, isActive);
         return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId, validIsActive);
     }
 
     /// <summary>
-    /// Replaces the title, description and Company link, checked by exactly the same rules as
-    /// <see cref="Create"/>. A <c>null</c> <paramref name="companyId"/> unlinks the Vacancy.
+    /// Replaces the title, description, Company link and active state, checked by exactly the same
+    /// rules as <see cref="Create"/>. A <c>null</c> <paramref name="companyId"/> unlinks the Vacancy,
+    /// which is only allowed when it is also made inactive: a Vacancy never deactivates itself.
     /// When any field fails, nothing changes.
     /// </summary>
     public void Update(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        (Title, Description, IsActive) = Validate(title, description, isActive);
+        (Title, Description, IsActive) = Validate(title, description, companyId, isActive);
         CompanyId = companyId;
     }
 
     private static (string Title, string Description, bool IsActive) Validate(
-        string? title, string? description, bool? isActive)
+        string? title, string? description, Guid? companyId, bool? isActive)
     {
         var errors = new ValidationErrors();
         var validTitle = errors.RequiredText(title, "title", TitleMaximumLength);
         var validDescription = errors.RequiredText(description, "description", DescriptionMaximumLength);
         var validIsActive = errors.Required(isActive, IsActiveField);
+        if (validIsActive && companyId is null)
+        {
+            errors.Add(IsActiveField, "An active Vacancy must be linked to a Company.");
+        }
+
         errors.ThrowIfAny();
 
         return (validTitle, validDescription, validIsActive);

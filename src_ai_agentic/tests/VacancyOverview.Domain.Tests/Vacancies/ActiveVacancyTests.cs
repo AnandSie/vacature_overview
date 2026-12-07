@@ -58,4 +58,69 @@ public sealed class ActiveVacancyTests
         Assert.Equal("Backend developer", vacancy.Title);
         Assert.True(vacancy.IsActive);
     }
+
+    [Fact]
+    public void An_unlinked_vacancy_cannot_be_created_active()
+    {
+        var exception = Assert.Throws<DomainValidationException>(
+            () => Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: true));
+
+        Assert.Equal(["isActive"], exception.Errors.Keys);
+        Assert.Equal(["An active Vacancy must be linked to a Company."], exception.Errors["isActive"]);
+    }
+
+    [Fact]
+    public void An_active_vacancy_without_a_company_is_reported_together_with_the_other_failed_fields()
+    {
+        var exception = Assert.Throws<DomainValidationException>(
+            () => Vacancy.Create("Backend developer", " ", companyId: null, isActive: true));
+
+        Assert.Equal(["description", "isActive"], exception.Errors.Keys.Order());
+    }
+
+    [Fact]
+    public void An_unlinked_vacancy_can_be_created_inactive()
+    {
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: false);
+
+        Assert.False(vacancy.IsActive);
+        Assert.Null(vacancy.CompanyId);
+    }
+
+    [Fact]
+    public void Unlinking_an_active_vacancy_while_keeping_it_active_is_rejected_and_changes_nothing()
+    {
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: true);
+
+        var exception = Assert.Throws<DomainValidationException>(
+            () => vacancy.Update("Frontend developer", "Builds the API.", companyId: null, isActive: true));
+
+        Assert.Equal(["isActive"], exception.Errors.Keys);
+        Assert.Equal("Backend developer", vacancy.Title);
+        Assert.Equal(Acme, vacancy.CompanyId);
+        Assert.True(vacancy.IsActive);
+    }
+
+    [Fact]
+    public void Unlinking_an_active_vacancy_together_with_deactivating_it_succeeds()
+    {
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", Acme, isActive: true);
+
+        vacancy.Update("Backend developer", "Builds the API.", companyId: null, isActive: false);
+
+        Assert.Null(vacancy.CompanyId);
+        Assert.False(vacancy.IsActive);
+    }
+
+    [Fact]
+    public void An_unlinked_vacancy_cannot_be_updated_to_active()
+    {
+        var vacancy = Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: false);
+
+        var exception = Assert.Throws<DomainValidationException>(
+            () => vacancy.Update("Backend developer", "Builds the API.", companyId: null, isActive: true));
+
+        Assert.Equal(["isActive"], exception.Errors.Keys);
+        Assert.False(vacancy.IsActive);
+    }
 }

@@ -44,6 +44,20 @@ public sealed class ListCompaniesTests : IDisposable
     }
 
     [Fact]
+    public async Task Listing_orders_companies_by_name_ignoring_case()
+    {
+        await CreateCompany("Zeta", "Coolsingel", "40", "3011 AD", "Rotterdam");
+        await CreateCompany("acme", "Damrak", "1", "1012 LG", "Amsterdam");
+        await CreateCompany("Mango", "Neude", "11", "3512 AE", "Utrecht");
+
+        var body = await _client.GetFromJsonAsync<JsonElement>("/companies");
+
+        Assert.Equal(
+            ["acme", "Mango", "Zeta"],
+            body.EnumerateArray().Select(company => company.GetProperty("name").GetString()));
+    }
+
+    [Fact]
     public async Task Each_listed_company_has_its_id_and_address()
     {
         var id = await CreateCompany("Acme", "Damrak", "1", "1012 LG", "Amsterdam");

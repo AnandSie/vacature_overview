@@ -49,6 +49,20 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     }
 
     [Fact]
+    public async Task Listing_orders_vacancies_by_title_ignoring_case()
+    {
+        await CreateVacancy("Tester", "Tests the vacancy API.");
+        await CreateVacancy("analyst", "Analyses vacancy requirements.");
+        await CreateVacancy("Developer", "Builds the vacancy API.");
+
+        var body = await _client.GetFromJsonAsync<JsonElement>("/vacancies");
+
+        Assert.Equal(
+            ["analyst", "Developer", "Tester"],
+            body.EnumerateArray().Select(vacancy => vacancy.GetProperty("title").GetString()));
+    }
+
+    [Fact]
     public async Task Updating_a_vacancy_returns_204_and_replaces_its_trimmed_title_and_description()
     {
         var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");

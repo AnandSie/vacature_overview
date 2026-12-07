@@ -12,11 +12,13 @@ internal static class LinkedCompany
     public const string Field = "companyId";
 
     /// <summary>
-    /// Applies a domain change to a Vacancy, but only lets it through when <paramref name="companyId"/>
-    /// is <c>null</c> or names an existing Company. An unknown Company is reported under
-    /// <c>companyId</c>, together with any failures the domain change reports itself.
+    /// Checks that <paramref name="companyId"/> is <c>null</c> or names an existing Company,
+    /// alongside applying a domain change to a Vacancy. An unknown Company is reported under
+    /// <c>companyId</c> in one <see cref="DomainValidationException"/>, together with any field
+    /// errors the domain change reports itself.
     /// </summary>
-    public static async Task<T> CheckedAsync<T>(
+    /// <returns>What the domain change returns, such as a newly created Vacancy.</returns>
+    public static async Task<T> CheckExistsAlongsideAsync<T>(
         ICompanyRepository companies,
         Guid? companyId,
         Func<T> domainChange,
@@ -41,6 +43,22 @@ internal static class LinkedCompany
 
         return result;
     }
+
+    /// <inheritdoc cref="CheckExistsAlongsideAsync{T}"/>
+    public static Task CheckExistsAlongsideAsync(
+        ICompanyRepository companies,
+        Guid? companyId,
+        Action domainChange,
+        CancellationToken cancellationToken) =>
+        CheckExistsAlongsideAsync(
+            companies,
+            companyId,
+            () =>
+            {
+                domainChange();
+                return true;
+            },
+            cancellationToken);
 
     private static DomainValidationException UnknownCompany(IReadOnlyDictionary<string, string[]> otherErrors)
     {

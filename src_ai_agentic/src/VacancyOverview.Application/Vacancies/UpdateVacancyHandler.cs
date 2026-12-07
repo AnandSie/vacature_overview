@@ -17,14 +17,10 @@ public sealed class UpdateVacancyHandler(IVacancyRepository vacancies, ICompanyR
         }
 
         // A rejected change is never saved: the tracked Vacancy is discarded with the request.
-        await LinkedCompany.CheckedAsync(
+        await LinkedCompany.CheckExistsAlongsideAsync(
             companies,
             request.CompanyId,
-            () =>
-            {
-                vacancy.Update(request.Title, request.Description, request.CompanyId);
-                return vacancy;
-            },
+            () => vacancy.Update(request.Title, request.Description, request.CompanyId),
             cancellationToken);
 
         await vacancies.SaveChangesAsync(cancellationToken);

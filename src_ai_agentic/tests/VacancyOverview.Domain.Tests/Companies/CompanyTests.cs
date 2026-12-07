@@ -77,4 +77,62 @@ public sealed class CompanyTests
 
         Assert.Equal(["address.city"], exception.Errors.Keys);
     }
+
+    private static Company CreateWith(string field, string value) => Company.Create(
+        field == "name" ? value : "Acme",
+        field == "address.street" ? value : "Coolsingel",
+        field == "address.houseNumber" ? value : "40",
+        field == "address.postalCode" ? value : "3011 AD",
+        field == "address.city" ? value : "Rotterdam");
+
+    [Theory]
+    [InlineData("name", 200)]
+    [InlineData("address.street", 200)]
+    [InlineData("address.houseNumber", 10)]
+    [InlineData("address.postalCode", 10)]
+    [InlineData("address.city", 100)]
+    public void A_field_at_its_maximum_length_is_accepted(string field, int maximum)
+    {
+        var company = CreateWith(field, new string('x', maximum));
+
+        Assert.NotNull(company);
+    }
+
+    [Theory]
+    [InlineData("name", 200)]
+    [InlineData("address.street", 200)]
+    [InlineData("address.houseNumber", 10)]
+    [InlineData("address.postalCode", 10)]
+    [InlineData("address.city", 100)]
+    public void A_field_one_over_its_maximum_length_is_rejected(string field, int maximum)
+    {
+        var exception = Assert.Throws<DomainValidationException>(
+            () => CreateWith(field, new string('x', maximum + 1)));
+
+        Assert.Equal([field], exception.Errors.Keys);
+    }
+
+    [Theory]
+    [InlineData("name", 200)]
+    [InlineData("address.street", 200)]
+    [InlineData("address.houseNumber", 10)]
+    [InlineData("address.postalCode", 10)]
+    [InlineData("address.city", 100)]
+    public void The_maximum_length_applies_after_trimming(string field, int maximum)
+    {
+        var company = CreateWith(field, $"  {new string('x', maximum)}  ");
+
+        Assert.NotNull(company);
+    }
+
+    [Fact]
+    public void Every_failed_field_is_reported_at_once()
+    {
+        var exception = Assert.Throws<DomainValidationException>(
+            () => Company.Create(" ", null, new string('x', 11), "", new string('x', 101)));
+
+        Assert.Equal(
+            ["address.city", "address.houseNumber", "address.postalCode", "address.street", "name"],
+            exception.Errors.Keys.Order());
+    }
 }

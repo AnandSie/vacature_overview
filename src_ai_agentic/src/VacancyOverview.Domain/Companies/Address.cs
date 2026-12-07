@@ -6,6 +6,11 @@ namespace VacancyOverview.Domain.Companies;
 /// </summary>
 public sealed record Address
 {
+    public const int StreetMaximumLength = 200;
+    public const int HouseNumberMaximumLength = 10;
+    public const int PostalCodeMaximumLength = 10;
+    public const int CityMaximumLength = 100;
+
     private Address(string street, string houseNumber, string postalCode, string city)
     {
         Street = street;
@@ -34,8 +39,8 @@ public sealed record Address
     internal static Address Validate(
         ValidationErrors errors, string? street, string? houseNumber, string? postalCode, string? city) =>
         new(
-            errors.RequiredText(street, "address.street"),
-            errors.RequiredText(houseNumber, "address.houseNumber"),
-            errors.RequiredText(postalCode, "address.postalCode"),
-            errors.RequiredText(city, "address.city"));
+            errors.RequiredText(street, "address.street", StreetMaximumLength),
+            errors.RequiredText(houseNumber, "address.houseNumber", HouseNumberMaximumLength),
+            errors.RequiredText(postalCode, "address.postalCode", PostalCodeMaximumLength),
+            errors.RequiredText(city, "address.city", CityMaximumLength));
 }

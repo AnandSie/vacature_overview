@@ -6,15 +6,20 @@ internal sealed class ValidationErrors
     private readonly Dictionary<string, List<string>> _errors = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Trims a required text field. Records an error when it is missing or blank.
+    /// Trims a required text field. Records an error when it is missing, blank, or longer
+    /// than <paramref name="maximumLength"/> after trimming.
     /// </summary>
     /// <returns>The trimmed value; meaningless when an error was recorded.</returns>
-    public string RequiredText(string? value, string field)
+    public string RequiredText(string? value, string field, int maximumLength)
     {
         var trimmed = value?.Trim() ?? string.Empty;
         if (trimmed.Length == 0)
         {
             Add(field, $"The {field} field is required.");
+        }
+        else if (trimmed.Length > maximumLength)
+        {
+            Add(field, $"The {field} field must be at most {maximumLength} characters.");
         }
 
         return trimmed;

@@ -3,6 +3,8 @@ namespace VacancyOverview.Domain.Companies;
 /// <summary>An organisation that offers jobs; Vacancies can be linked to it.</summary>
 public sealed class Company
 {
+    public const int NameMaximumLength = 200;
+
     private Company(Guid id, string name, Address address)
     {
         Id = id;
@@ -28,7 +30,7 @@ public sealed class Company
     public static Company Create(string? name, string? street, string? houseNumber, string? postalCode, string? city)
     {
         var errors = new ValidationErrors();
-        var validName = errors.RequiredText(name, "name");
+        var validName = errors.RequiredText(name, "name", NameMaximumLength);
         var address = Address.Validate(errors, street, houseNumber, postalCode, city);
         errors.ThrowIfAny();
 

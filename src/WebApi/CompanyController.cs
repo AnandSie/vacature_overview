@@ -15,7 +15,7 @@ namespace WebApi
             return Ok();
         }
 
-        [HttpGet("/{id}")]
+        [HttpGet("{id}")]
         public async Task<IActionResult> GetCompanyById(int id)
         {
             return Ok();
@@ -27,13 +27,13 @@ namespace WebApi
             return Ok();
         }
 
-        [HttpPut("/{id}")]
+        [HttpPut("{id}")]
         public async Task<IActionResult> UpdateCompany(int id, [FromBody] Company company)
         {
             return Ok();
         }
 
-        [HttpDelete("/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCompany(int id)
         {
             return Ok();

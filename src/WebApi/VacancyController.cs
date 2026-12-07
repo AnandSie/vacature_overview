@@ -8,7 +8,7 @@ namespace WebApi
     [ApiController]
     public class VacancyController : ControllerBase
     {
-        [HttpGet("/{id}")]
+        [HttpGet("{id}")]
         public async Task<IActionResult> GetVacancyById(int id)
         {
             return Ok();
@@ -20,13 +20,13 @@ namespace WebApi
             return Ok();
         }
 
-        [HttpPut("/{id}")]
+        [HttpPut("{id}")]
         public async Task<IActionResult> UpdateVacancy(int id, [FromBody] Vacancy vacancy)
         {
             return Ok();
         }
 
-        [HttpDelete("/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteVacancy(int id)
         {
             return Ok();

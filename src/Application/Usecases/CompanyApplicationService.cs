@@ -10,25 +10,38 @@ public class CompanyApplicationService(ICompanyRepository companyRepository) : I
 {
     private readonly ICompanyRepository _companyRepository = companyRepository;
 
+
     public async Task<List<CompanyWithVacanciesDto>> GetAllWithVacanciesAsync(CancellationToken cancellationToken = default)
     {
-        var companies = await _companyRepository.GetAllAsync(cancellationToken);
-        var result = new List<CompanyWithVacanciesDto>(companies.Count);
+        var companies = await _companyRepository.GetCompaniesWithVacanciesAsync(cancellationToken);
 
-        foreach (var company in companies)
-        {
-            var companyWithVacancies = await _companyRepository.GetByIdWithVacanciesAsync(company.Id, cancellationToken);
-            if (companyWithVacancies is not null)
-                result.Add(MapWithVacancies(companyWithVacancies));
-        }
+        var result = companies
+            .Select(c => new CompanyWithVacanciesDto(
+                    c.Id,
+                    c.Name,
+                    c.Address,
+                    c.Vacancies.Select(v => new VacancySummaryDto(v.Id, v.Title, v.Description))
+                .ToList()
+        ))
+        .ToList();
 
         return result;
     }
 
+    
     public async Task<CompanyWithVacanciesDto?> GetWithVacanciesAsync(int id, CancellationToken cancellationToken = default)
     {
         var company = await _companyRepository.GetByIdWithVacanciesAsync(id, cancellationToken);
-        return company is null ? null : MapWithVacancies(company);
+        if (company is null)
+        {
+            return null;
+        }
+
+        var vacancies = company.Vacancies
+            .Select(vacancy => new VacancySummaryDto(vacancy.Id, vacancy.Title, vacancy.Description))
+            .ToList();
+        
+        return company is null ? null : new CompanyWithVacanciesDto(company.Id, company.Name, company.Address, vacancies);
     }
 
     public Task<Company?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
@@ -61,14 +74,5 @@ public class CompanyApplicationService(ICompanyRepository companyRepository) : I
 
         await _companyRepository.DeleteAsync(company, cancellationToken);
         return true;
-    }
-
-    private static CompanyWithVacanciesDto MapWithVacancies(Company company)
-    {
-        var vacancies = company.Vacancies
-            .Select(vacancy => new VacancySummaryDto(vacancy.Id, vacancy.Title, vacancy.Description))
-            .ToList();
-
-        return new CompanyWithVacanciesDto(company.Id, company.Name, company.Address, vacancies);
     }
 }

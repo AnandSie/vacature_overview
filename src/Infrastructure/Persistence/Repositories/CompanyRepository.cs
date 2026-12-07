@@ -16,6 +16,13 @@ public class CompanyRepository : ICompanyRepository
         _dbContext = dbContext;
     }
 
+    public async Task<List<Company>> GetCompaniesWithVacanciesAsync(CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Companies
+            .Include(c => c.Vacancies) 
+            .Where(c => c.Vacancies.Any())
+            .ToListAsync(cancellationToken);
+    }
 
     public async Task<Company?> GetByIdWithVacanciesAsync(int id, CancellationToken cancellationToken = default)
     {
@@ -23,7 +30,7 @@ public class CompanyRepository : ICompanyRepository
             .Include(c => c.Vacancies)
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
-
+            
     public async Task<Company?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Companies

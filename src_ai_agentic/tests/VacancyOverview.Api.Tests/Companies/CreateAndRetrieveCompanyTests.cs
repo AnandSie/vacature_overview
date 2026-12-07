@@ -40,4 +40,34 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
         Assert.NotNull(response.Headers.Location);
         Assert.EndsWith($"/companies/{id}", response.Headers.Location!.ToString(), StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public async Task A_created_company_can_be_retrieved_at_its_location()
+    {
+        var created = await _client.PostAsJsonAsync("/companies", ValidCompany());
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        var response = await _client.GetAsync(created.Headers.Location);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(id, body.GetProperty("id").GetGuid());
+        Assert.Equal("Acme", body.GetProperty("name").GetString());
+        var address = body.GetProperty("address");
+        Assert.Equal("Coolsingel", address.GetProperty("street").GetString());
+        Assert.Equal("40", address.GetProperty("houseNumber").GetString());
+        Assert.Equal("3011 AD", address.GetProperty("postalCode").GetString());
+        Assert.Equal("Rotterdam", address.GetProperty("city").GetString());
+    }
+
+    [Fact]
+    public async Task Retrieving_an_unknown_company_returns_404_problem_details()
+    {
+        var response = await _client.GetAsync($"/companies/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(404, body.GetProperty("status").GetInt32());
+    }
 }

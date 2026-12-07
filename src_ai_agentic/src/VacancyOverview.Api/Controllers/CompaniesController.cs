@@ -5,7 +5,6 @@ namespace VacancyOverview.Api.Controllers;
 
 [ApiController]
 [Route("companies")]
-[Produces("application/json")]
 public sealed class CompaniesController : ControllerBase
 {
     [HttpPost]
@@ -23,6 +22,12 @@ public sealed class CompaniesController : ControllerBase
     [HttpGet("{id:guid}")]
     [ProducesResponseType<CompanyResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
-    public Task<ActionResult<CompanyResponse>> GetById(Guid id, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<CompanyResponse>> GetById(
+        Guid id,
+        [FromServices] GetCompanyHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var company = await handler.HandleAsync(id, cancellationToken);
+        return company is null ? NotFound() : company;
+    }
 }

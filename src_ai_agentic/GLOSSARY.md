@@ -1,6 +1,6 @@
 # Vacancy Overview
 
-A backoffice application in which Backoffice Employees maintain the Companies that offer jobs and the Vacancies that can be linked to them.
+An application in which Backoffice Employees maintain the Companies that offer jobs and the Vacancies that can be linked to them, and Visitors see which Companies have Active Vacancies.
 
 The business speaks Dutch; everything else (code, API, documentation) uses the English canonical terms below. This glossary is the translation table: each term lists its Dutch business term, and Dutch words never appear as identifiers.
 
@@ -21,7 +21,17 @@ A job opening described by a title and a description. It may be linked to one Co
 _Dutch_: vacature
 _Avoid_: Job, Job posting, Opening, Position, Vacature
 
+**Active Vacancy**:
+A Vacancy, linked to a Company, that a Backoffice Employee has marked as active; only Active Vacancies are shown to Visitors. Any other Vacancy is inactive, and an unlinked Vacancy is always inactive.
+_Dutch_: actieve vacature
+_Avoid_: Open vacancy, Published vacancy, Live vacancy, Actieve vacature
+
 **Backoffice Employee**:
 An internal staff member who maintains Companies and Vacancies.
 _Dutch_: backoffice medewerker
 _Avoid_: Admin, Operator, User, Medewerker
+
+**Visitor**:
+An anonymous member of the public who views the Companies and their Active Vacancies on the web, without logging in.
+_Dutch_: web-gebruiker
+_Avoid_: User, Web user, Job seeker, Candidate, Web-gebruiker

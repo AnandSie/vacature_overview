@@ -58,6 +58,19 @@ public class CompaniesApiTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Get_all_sorts_accented_names_alphabetically_ignoring_case()
+    {
+        await CreateCompany("Zeta");
+        await CreateCompany("ölfb");
+        await CreateCompany("Ölfa");
+        await CreateCompany("apex");
+
+        var companies = await Client.GetFromJsonAsync<List<CompanyResponse>>("/api/companies");
+
+        Assert.Equal(["apex", "Ölfa", "ölfb", "Zeta"], companies!.Select(c => c.Name));
+    }
+
+    [Fact]
     public async Task Update_changes_name_and_address()
     {
         var company = await CreateCompany();

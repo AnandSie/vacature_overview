@@ -8,7 +8,8 @@ builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new TrimmingStringConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<VacatureDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Vacatures")));
+    options.UseSqlite(SqliteDatabase.ResolveConnectionString(
+        builder.Configuration.GetConnectionString("Vacatures"), builder.Environment.ContentRootPath)));
 
 var app = builder.Build();
 

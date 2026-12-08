@@ -12,11 +12,10 @@ public class VacanciesController(VacatureDbContext db) : ControllerBase
 {
     [HttpGet]
     public async Task<IReadOnlyList<VacancyResponse>> GetAll(CancellationToken ct) =>
-        await db.Vacancies.AsNoTracking()
-            .OrderBy(v => v.Title)
-            .ThenBy(v => v.Id)
+        (await db.Vacancies.AsNoTracking()
             .Select(v => new VacancyResponse(v.Id, v.Title, v.Description, v.IsActive, v.CompanyId))
-            .ToListAsync(ct);
+            .ToListAsync(ct))
+        .SortedByTitle();
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<VacancyResponse>> Get(int id, CancellationToken ct)

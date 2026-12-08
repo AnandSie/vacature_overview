@@ -30,7 +30,12 @@ const fieldMessages = {
 };
 
 async function fetchJson(url, options) {
-  const response = await fetch(url, options);
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new ApiError(0, "Geen verbinding met de server.");
+  }
   if (!response.ok) {
     let message = `Er ging iets mis (${response.status}). Probeer het later opnieuw.`;
     if (response.status === 400) {
@@ -97,8 +102,8 @@ form.addEventListener("submit", async event => {
   const title = titleInput.value.trim();
   if (!companySelect.value) {
     // The list may be empty because loading failed: try again before asking.
-    if (companySelect.options.length <= 1) await loadCompanies();
-    formStatus.textContent = "Kies een bedrijf.";
+    const loaded = companySelect.options.length > 1 || await loadCompanies();
+    if (loaded) formStatus.textContent = "Kies een bedrijf.";
     companySelect.focus();
     return;
   }
@@ -122,9 +127,9 @@ form.addEventListener("submit", async event => {
     await loadOverview();
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
-      // The company was deleted after the list loaded.
-      await loadCompanies();
-      formStatus.textContent = "Dit bedrijf bestaat niet meer. Kies een ander bedrijf.";
+      // The company was deleted after the page loaded.
+      const [loaded] = await Promise.all([loadCompanies(), loadOverview()]);
+      if (loaded) formStatus.textContent = "Dit bedrijf bestaat niet meer. Kies een ander bedrijf.";
     } else {
       formStatus.textContent = error.message;
     }

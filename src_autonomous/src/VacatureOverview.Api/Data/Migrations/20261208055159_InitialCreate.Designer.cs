@@ -10,7 +10,7 @@ using VacatureOverview.Api.Data;
 namespace VacatureOverview.Api.Data.Migrations
 {
     [DbContext(typeof(VacatureDbContext))]
-    [Migration("20261208054616_InitialCreate")]
+    [Migration("20261208055159_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -33,8 +33,7 @@ namespace VacatureOverview.Api.Data.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -60,8 +59,7 @@ namespace VacatureOverview.Api.Data.Migrations
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 

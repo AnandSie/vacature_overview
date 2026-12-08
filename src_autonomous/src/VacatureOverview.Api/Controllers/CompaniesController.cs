@@ -12,11 +12,10 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
 {
     [HttpGet]
     public async Task<IReadOnlyList<CompanyResponse>> GetAll(CancellationToken ct) =>
-        await db.Companies.AsNoTracking()
-            .OrderBy(c => c.Name)
-            .ThenBy(c => c.Id)
+        (await db.Companies.AsNoTracking()
             .Select(c => new CompanyResponse(c.Id, c.Name, c.Address))
-            .ToListAsync(ct);
+            .ToListAsync(ct))
+        .SortedByName();
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CompanyResponse>> Get(int id, CancellationToken ct)
@@ -73,12 +72,11 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
             return NotFound();
         }
 
-        return await db.Vacancies.AsNoTracking()
+        return (await db.Vacancies.AsNoTracking()
             .Where(v => v.CompanyId == id)
-            .OrderBy(v => v.Title)
-            .ThenBy(v => v.Id)
             .Select(v => new VacancyResponse(v.Id, v.Title, v.Description, v.IsActive, v.CompanyId))
-            .ToListAsync(ct);
+            .ToListAsync(ct))
+            .SortedByTitle();
     }
 
     /// <summary>Creates an active vacancy for the company; only the title is required (User Story 3).</summary>

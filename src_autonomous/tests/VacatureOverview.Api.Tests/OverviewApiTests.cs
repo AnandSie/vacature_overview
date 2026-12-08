@@ -55,12 +55,17 @@ public class OverviewApiTests : ApiTestBase
     {
         var zeta = await CreateCompany("Zeta");
         var acme = await CreateCompany("acme BV");
+        var eclair = await CreateCompany("Éclair");
         await CreateVacancy(zeta.Id);
-        await CreateVacancy(acme.Id);
+        await CreateVacancy(acme.Id, "écrivain");
+        await CreateVacancy(acme.Id, "Zanger");
+        await CreateVacancy(acme.Id, "Danser");
+        await CreateVacancy(eclair.Id);
 
         var overview = await Client.GetFromJsonAsync<List<CompanyOverviewResponse>>("/api/overview");
 
-        Assert.Equal(["acme BV", "Zeta"], overview!.Select(c => c.Name));
+        Assert.Equal(["acme BV", "Éclair", "Zeta"], overview!.Select(c => c.Name));
+        Assert.Equal(["Danser", "écrivain", "Zanger"], overview![0].Vacancies.Select(v => v.Title));
     }
 
     [Fact]

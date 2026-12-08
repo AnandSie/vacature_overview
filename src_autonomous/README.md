@@ -16,7 +16,8 @@ Authentication and authorisation are out of scope.
 dotnet run --project src/VacatureOverview.Api
 ```
 
-Then open `http://localhost:5112/`. The SQLite file `vacatures.db` is created and migrated on startup
+Then open `http://localhost:5112/`. The SQLite file `vacatures.db` is created in the project folder
+(a relative path is resolved against the content root) and migrated on startup
 (set `Database:MigrateOnStartup` to `false` to turn that off). Override the location with the
 `ConnectionStrings__Vacatures` environment variable.
 
@@ -49,8 +50,8 @@ integration tests (each test gets its own in-memory SQLite database, migrated li
 
 Errors use RFC 9457 problem details. All incoming text is trimmed before validation, so length limits
 apply to what is stored; a blank description is stored as `null`. Lists sort names and titles
-case-insensitively. A row deleted by another request mid-update gives 404 (or 400 for an unknown
-`companyId`), never 500.
+alphabetically by Dutch rules, ignoring case, so "Éclair" sorts with E. A company or vacancy deleted
+by another request while a create or update runs gives 404 (or 400 for an unknown `companyId`), never 500.
 
 ## Decisions
 

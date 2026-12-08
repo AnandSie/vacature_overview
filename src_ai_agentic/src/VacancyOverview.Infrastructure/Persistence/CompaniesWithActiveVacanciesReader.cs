@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VacancyOverview.Application.ActiveVacancies;
+using VacancyOverview.Application.Companies;
 
 namespace VacancyOverview.Infrastructure.Persistence;
 
@@ -15,7 +16,7 @@ internal sealed class CompaniesWithActiveVacanciesReader(VacancyOverviewDbContex
             .OrderBy(company => EF.Functions.Collate(company.Name, "NOCASE"))
             .Select(company => new CompanyWithActiveVacancies(
                 company.Name,
-                new CompanyWithActiveVacancies.CompanyAddress(
+                new AddressResponse(
                     company.Address.Street,
                     company.Address.HouseNumber,
                     company.Address.PostalCode,

@@ -1,0 +1,21 @@
+:root { font-family: system-ui, sans-serif; color: #1d1d1f; background: #f6f6f8; }
+body { margin: 0; }
+header { background: #1f3a5f; color: #fff; padding: 1rem 2rem; }
+header h1 { margin: 0; font-size: 1.5rem; }
+main { display: grid; gap: 2rem; grid-template-columns: 2fr 1fr; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+section { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+h2 { margin-top: 0; font-size: 1.2rem; }
+.companies, .vacancies { list-style: none; padding: 0; margin: 0; }
+.company { border-top: 1px solid #e3e3e8; padding: 1rem 0; }
+.company:first-child { border-top: 0; padding-top: 0; }
+.company h3 { margin: 0; }
+.address { margin: 0.25rem 0 0.75rem; color: #5f6368; }
+.vacancy { padding: 0.5rem 0.75rem; border-left: 3px solid #1f3a5f; margin-bottom: 0.5rem; background: #f8f9fb; }
+.vacancy p { margin: 0.25rem 0 0; white-space: pre-line; }
+form { display: grid; gap: 0.5rem; }
+label { font-weight: 600; margin-top: 0.5rem; }
+input, select, textarea { font: inherit; padding: 0.5rem; border: 1px solid #c7c7cc; border-radius: 4px; }
+button { margin-top: 1rem; padding: 0.6rem 1rem; font: inherit; border: 0; border-radius: 4px; background: #1f3a5f; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: progress; }
+[role=status] { min-height: 1.2em; color: #5f6368; }

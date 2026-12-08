@@ -22,19 +22,12 @@ public sealed class BrowserHost : IAsyncLifetime
     private IPlaywright? _playwright;
     private IBrowser? _browser;
 
-    public BrowserHost()
-    {
-        _factory = new Factory($"Data Source={_databaseFile};Pooling=False");
-        _factory.UseKestrel(0);
-        _factory.StartServer();
-        BaseAddress = _factory.ClientOptions.BaseAddress;
-        Api = _factory.CreateClient();
-    }
+    private HttpClient? _api;
 
-    public Uri BaseAddress { get; }
+    public BrowserHost() => _factory = new Factory($"Data Source={_databaseFile};Pooling=False");
 
     /// <summary>Client for arranging data through the API.</summary>
-    public HttpClient Api { get; }
+    public HttpClient Api => _api ?? throw new InvalidOperationException("Call InitializeAsync first.");
 
     public IPage Page { get; private set; } = null!;
 
@@ -61,7 +54,12 @@ public sealed class BrowserHost : IAsyncLifetime
         {
             ExecutablePath = string.IsNullOrEmpty(ChromiumExecutable) ? null : ChromiumExecutable,
         });
-        Page = await _browser.NewPageAsync(new BrowserNewPageOptions { BaseURL = BaseAddress.ToString() });
+
+        // Started only once the browser runs, so a browser failure leaves no server or database behind.
+        _factory.UseKestrel(0);
+        _factory.StartServer();
+        _api = _factory.CreateClient();
+        Page = await _browser.NewPageAsync(new BrowserNewPageOptions { BaseURL = _factory.ClientOptions.BaseAddress.ToString() });
         Page.SetDefaultTimeout(10_000);
     }
 
@@ -73,7 +71,7 @@ public sealed class BrowserHost : IAsyncLifetime
         }
 
         _playwright?.Dispose();
-        Api.Dispose();
+        _api?.Dispose();
         await _factory.DisposeAsync();
         File.Delete(_databaseFile);
     }

@@ -49,8 +49,19 @@ public sealed class WebPageTests : IAsyncLifetime
     public async Task Title_is_required()
     {
         await CreateCompany("Acme BV");
-        var posts = 0;
-        Page.Request += (_, request) => posts += request.Method == "POST" ? 1 : 0;
+        var posted = false;
+        await Page.RouteAsync("**/api/**", async route =>
+        {
+            if (route.Request.Method == "POST")
+            {
+                Volatile.Write(ref posted, true);
+                await route.AbortAsync();
+            }
+            else
+            {
+                await route.ContinueAsync();
+            }
+        });
         await Page.GotoAsync("/");
 
         await Page.SelectOptionAsync("#company", new SelectOptionValue { Label = "Acme BV" });
@@ -58,7 +69,7 @@ public sealed class WebPageTests : IAsyncLifetime
         await Page.ClickAsync("button[type=submit]");
 
         await Assertions.Expect(Page.Locator("#form-status")).ToHaveTextAsync("Titel is verplicht.");
-        Assert.Equal(0, posts);
+        Assert.False(Volatile.Read(ref posted));
     }
 
     [Fact]

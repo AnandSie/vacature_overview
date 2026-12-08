@@ -1,5 +1,3 @@
-using VacancyOverview.Domain.Vacancies;
-
 namespace VacancyOverview.Domain.Tests.Vacancies;
 
 public sealed class VisitorVacancyTests
@@ -21,8 +19,7 @@ public sealed class VisitorVacancyTests
     [Fact]
     public void A_vacancy_created_by_a_visitor_without_a_company_is_rejected_under_companyId()
     {
-        var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.CreateForVisitor("Backend developer", "Builds the API.", companyId: null));
+        var exception = Assert.Throws<DomainValidationException>(() => Valid.VisitorVacancyWithoutCompany());
 
         Assert.Equal(["companyId"], exception.Errors.Keys);
     }
@@ -31,7 +28,7 @@ public sealed class VisitorVacancyTests
     public void A_missing_company_is_reported_together_with_the_other_failed_fields()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.CreateForVisitor(" ", new string('x', 4001), companyId: null));
+            () => Valid.VisitorVacancyWithoutCompany(title: " ", description: new string('x', 4001)));
 
         Assert.Equal(["companyId", "description", "title"], exception.Errors.Keys.Order());
     }

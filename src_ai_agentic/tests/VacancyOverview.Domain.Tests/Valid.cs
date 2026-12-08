@@ -42,6 +42,12 @@ internal static class Valid
         global::VacancyOverview.Domain.Vacancies.Vacancy.CreateForVisitor(
             title, description, companyId ?? Guid.Parse("6f1c2a4e-0000-4000-8000-0000000000ff"));
 
+    /// <summary>A Vacancy as a Visitor submits it without choosing a Company; every other field gets a valid value.</summary>
+    public static Vacancy VisitorVacancyWithoutCompany(
+        string? title = "Backend developer",
+        string? description = "Builds the API.") =>
+        global::VacancyOverview.Domain.Vacancies.Vacancy.CreateForVisitor(title, description, companyId: null);
+
     /// <summary>Replaces the Vacancy's fields; every field not passed gets the same valid value as <see cref="Vacancy"/>.</summary>
     public static void UpdateWith(
         this Vacancy vacancy,

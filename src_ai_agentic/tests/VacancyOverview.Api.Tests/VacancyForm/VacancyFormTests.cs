@@ -282,6 +282,19 @@ public sealed class VacancyFormTests : IDisposable
     }
 
     [Fact]
+    public async Task An_unknown_company_is_reported_together_with_the_other_invalid_fields()
+    {
+        await CreateCompany("Acme");
+        var deleted = await CreateCompany("Gone");
+        (await _client.DeleteAsync($"/companies/{deleted}")).EnsureSuccessStatusCode();
+
+        var page = await SubmitRejected(Forms.Vacancy(deleted, title: ""));
+
+        Assert.Equal(["The title field is required."], ErrorsAt(page, "title"));
+        Assert.Equal(["No Company exists with the given companyId."], ErrorsAt(page, "companyId"));
+    }
+
+    [Fact]
     public async Task A_rejected_form_keeps_the_entered_title_description_and_company()
     {
         await CreateCompany("Acme");
@@ -303,7 +316,7 @@ public sealed class VacancyFormTests : IDisposable
     {
         await CreateCompany("Acme");
 
-        await SubmitRejected(Forms.Vacancy(companyId: null, title: "Backend developer"));
+        await SubmitRejected(Forms.Vacancy(companyId: null));
 
         Assert.Empty(await ListVacancies());
     }

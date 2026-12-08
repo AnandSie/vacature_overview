@@ -78,6 +78,29 @@ public class ConcurrentDeleteTests : ApiTestBase
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Unchanged_update_of_a_deleted_company_returns_not_found()
+    {
+        var company = await CreateCompany("Acme", "Street 1");
+        _interceptor.Sql = $"DELETE FROM Companies WHERE Id = {company.Id}";
+
+        var response = await Client.PutAsJsonAsync($"/api/companies/{company.Id}", new { name = "Acme", address = "Street 1" });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Unchanged_update_of_a_vacancy_whose_company_was_deleted_returns_not_found()
+    {
+        var company = await CreateCompany();
+        var vacancy = await CreateVacancy(company.Id, "Developer", null);
+        _interceptor.Sql = $"DELETE FROM Companies WHERE Id = {company.Id}";
+
+        var response = await Client.PutAsJsonAsync($"/api/vacancies/{vacancy.Id}", new { title = "Developer", companyId = company.Id });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     /// <summary>Simulates a concurrent request: runs <see cref="Sql"/> once, just before the next save.</summary>
     private sealed class RunSqlBeforeNextSave : SaveChangesInterceptor
     {

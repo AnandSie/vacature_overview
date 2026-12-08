@@ -27,7 +27,9 @@ public class SqliteDatabaseTests
     [Theory]
     [InlineData("Data Source=:memory:")]
     [InlineData("Data Source=shared;Mode=Memory")]
-    public void In_memory_database_is_kept(string connectionString)
+    [InlineData("Data Source=|DataDirectory|vacatures.db")]
+    [InlineData("Data Source=file:vacatures.db?cache=shared")]
+    public void Special_data_sources_are_kept(string connectionString)
     {
         var result = SqliteDatabase.ResolveConnectionString(connectionString, ContentRoot);
 

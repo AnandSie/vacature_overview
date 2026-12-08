@@ -6,7 +6,8 @@ internal static class SqliteDatabase
 {
     /// <summary>
     /// Resolves a relative database file against the content root, so the same database is used
-    /// whichever directory the app is started from.
+    /// whichever directory the app is started from. In-memory databases, <c>|DataDirectory|</c> and
+    /// <c>file:</c> URIs are left alone.
     /// </summary>
     public static string ResolveConnectionString(string? connectionString, string contentRoot)
     {
@@ -14,7 +15,9 @@ internal static class SqliteDatabase
             ?? throw new InvalidOperationException("Connection string 'Vacatures' is missing."));
         var isFile = !string.IsNullOrEmpty(builder.DataSource)
             && builder.DataSource != ":memory:"
-            && builder.Mode != SqliteOpenMode.Memory;
+            && builder.Mode != SqliteOpenMode.Memory
+            && !builder.DataSource.StartsWith("|DataDirectory|", StringComparison.OrdinalIgnoreCase)
+            && !builder.DataSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase);
         if (isFile && !Path.IsPathRooted(builder.DataSource))
         {
             builder.DataSource = Path.Combine(contentRoot, builder.DataSource);

@@ -44,6 +44,9 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
 
         company.Name = request.Name;
         company.Address = request.Address;
+
+        // Always send the UPDATE, even for an unchanged body, so a concurrent delete is detected.
+        db.Entry(company).State = EntityState.Modified;
         try
         {
             await db.SaveChangesAsync(ct);

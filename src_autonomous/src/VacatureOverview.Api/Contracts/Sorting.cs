@@ -8,8 +8,20 @@ namespace VacatureOverview.Api.Contracts;
 /// </summary>
 internal static class Sorting
 {
-    private static readonly StringComparer Alphabetical =
-        StringComparer.Create(CultureInfo.GetCultureInfo("nl-NL"), CompareOptions.IgnoreCase);
+    private static readonly StringComparer Alphabetical = CreateComparer();
+
+    private static StringComparer CreateComparer()
+    {
+        try
+        {
+            return StringComparer.Create(CultureInfo.GetCultureInfo("nl-NL"), CompareOptions.IgnoreCase);
+        }
+        catch (CultureNotFoundException)
+        {
+            // Invariant globalization mode (no ICU): fall back rather than fail every list request.
+            return StringComparer.OrdinalIgnoreCase;
+        }
+    }
 
     public static List<CompanyResponse> SortedByName(this IEnumerable<CompanyResponse> companies) =>
         companies.OrderBy(c => c.Name, Alphabetical).ThenBy(c => c.Id).ToList();

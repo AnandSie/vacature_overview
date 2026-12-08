@@ -54,13 +54,18 @@ async function fetchJson(url, options) {
   return response.status === 204 ? null : response.json();
 }
 
+let overviewRequest = 0;
+
 async function loadOverview() {
+  const request = ++overviewRequest;
   overviewStatus.textContent = "Laden…";
   try {
     const companies = await fetchJson("/api/overview");
+    if (request !== overviewRequest) return; // a newer load is under way or done
     overviewList.replaceChildren(...companies.map(renderCompany));
     overviewStatus.textContent = companies.length === 0 ? "Er zijn op dit moment geen actieve vacatures." : "";
   } catch (error) {
+    if (request !== overviewRequest) return;
     overviewStatus.textContent = `Kon het overzicht niet laden: ${error.message}`;
   }
 }

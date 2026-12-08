@@ -67,6 +67,9 @@ public class VacanciesController(VacatureDbContext db) : ControllerBase
         vacancy.Description = Text.NullIfBlank(request.Description);
         vacancy.IsActive = request.IsActive;
         vacancy.CompanyId = request.CompanyId;
+
+        // Always send the UPDATE, even for an unchanged body, so a concurrent delete is detected.
+        db.Entry(vacancy).State = EntityState.Modified;
         try
         {
             if (!await TrySave(ct))

@@ -101,6 +101,37 @@ public sealed class VisitorPageTests : IDisposable
         Assert.Null(page.QuerySelector(".no-vacancies"));
     }
 
+    [Fact]
+    public async Task The_page_shows_changes_made_through_the_api_the_next_time_it_is_loaded()
+    {
+        var acme = await CreateCompany("Acme");
+        var vacancy = await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+        Assert.Equal(["Acme"], CompanyNamesOf(await GetPage()));
+
+        var response = await _client.PutAsJsonAsync($"/vacancies/{vacancy}", new
+        {
+            title = "Backend developer",
+            description = "Builds the vacancy API.",
+            companyId = acme,
+            isActive = false,
+        });
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        Assert.Empty(CompanyNamesOf(await GetPage()));
+    }
+
+    [Fact]
+    public async Task The_page_is_available_outside_development()
+    {
+        using var factory = new ApiFactory(environment: "Production");
+        var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+    }
+
     private static string[] CompanyNamesOf(IDocument page) =>
         page.QuerySelectorAll(".company .company-name").Select(name => name.TextContent.Trim()).ToArray();
 
@@ -118,10 +149,11 @@ public sealed class VisitorPageTests : IDisposable
     private static string? TextOf(IElement element, string selector) =>
         element.QuerySelector(selector)?.TextContent.Trim();
 
-    private async Task CreateVacancy(string title, string description, Guid? companyId, bool isActive)
+    private async Task<Guid> CreateVacancy(string title, string description, Guid? companyId, bool isActive)
     {
         var response = await _client.PostAsJsonAsync("/vacancies", new { title, description, companyId, isActive });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
     }
 
     private async Task<Guid> CreateCompany(

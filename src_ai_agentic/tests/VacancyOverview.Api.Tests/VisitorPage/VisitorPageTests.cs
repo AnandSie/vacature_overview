@@ -225,6 +225,14 @@ public sealed class VisitorPageTests : IDisposable
     }
 
     [Fact]
+    public async Task The_page_links_to_the_form_for_creating_a_vacancy()
+    {
+        var page = await GetPage();
+
+        Assert.Equal("/vacancies/new", page.QuerySelector("a.create-vacancy")?.GetAttribute("href"));
+    }
+
+    [Fact]
     public async Task The_page_is_available_outside_development()
     {
         using var factory = new ApiFactory(environment: "Production");

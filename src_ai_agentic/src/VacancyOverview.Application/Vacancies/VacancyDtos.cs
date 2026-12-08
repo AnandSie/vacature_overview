@@ -12,6 +12,12 @@ namespace VacancyOverview.Application.Vacancies;
 /// </summary>
 public sealed record VacancyRequest(string? Title, string? Description, Guid? CompanyId, bool? IsActive);
 
+/// <summary>
+/// A Vacancy as a Visitor submits it. <see cref="CompanyId"/> is required. There is no active field, because a
+/// Visitor's Vacancy is always inactive.
+/// </summary>
+public sealed record VisitorVacancyRequest(string? Title, string? Description, Guid? CompanyId);
+
 /// <summary>A Vacancy; <see cref="CompanyId"/> is <c>null</c> when it is not linked to any Company.</summary>
 public sealed record VacancyResponse(Guid Id, string Title, string Description, Guid? CompanyId, bool IsActive)
 {

@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ListVacanciesHandler>();
         services.AddScoped<UpdateVacancyHandler>();
         services.AddScoped<DeleteVacancyHandler>();
+        services.AddScoped<CreateVisitorVacancyHandler>();
 
         services.AddScoped<ListCompaniesWithActiveVacanciesHandler>();
         return services;

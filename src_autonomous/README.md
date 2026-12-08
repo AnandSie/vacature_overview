@@ -47,7 +47,10 @@ integration tests (each test gets its own in-memory SQLite database, migrated li
 | DELETE | `/api/vacancies/{id}` | | 204 / 404 |
 | GET | `/api/overview` | | companies with ≥ 1 active vacancy, each with only its active vacancies |
 
-Errors use RFC 9457 problem details. Text is trimmed; a blank description is stored as `null`.
+Errors use RFC 9457 problem details. All incoming text is trimmed before validation, so length limits
+apply to what is stored; a blank description is stored as `null`. Lists sort names and titles
+case-insensitively. A row deleted by another request mid-update gives 404 (or 400 for an unknown
+`companyId`), never 500.
 
 ## Decisions
 

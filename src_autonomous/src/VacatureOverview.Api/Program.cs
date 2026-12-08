@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using VacatureOverview.Api.Contracts;
 using VacatureOverview.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new TrimmingStringConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddDbContext<VacatureDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Vacatures")));

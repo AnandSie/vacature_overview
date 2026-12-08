@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -13,8 +14,13 @@ namespace VacatureOverview.Api.Tests;
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _connection = new("Data Source=:memory:");
+    private readonly IInterceptor[] _interceptors;
 
-    public ApiFactory() => _connection.Open();
+    public ApiFactory(params IInterceptor[] interceptors)
+    {
+        _interceptors = interceptors;
+        _connection.Open();
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -22,7 +28,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<DbContextOptions<VacatureDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<VacatureDbContext>>();
-            services.AddDbContext<VacatureDbContext>(options => options.UseSqlite(_connection));
+            services.AddDbContext<VacatureDbContext>(options => options.UseSqlite(_connection).AddInterceptors(_interceptors));
         });
     }
 

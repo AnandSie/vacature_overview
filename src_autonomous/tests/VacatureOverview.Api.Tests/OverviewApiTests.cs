@@ -51,6 +51,19 @@ public class OverviewApiTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Orders_companies_case_insensitively()
+    {
+        var zeta = await CreateCompany("Zeta");
+        var acme = await CreateCompany("acme BV");
+        await CreateVacancy(zeta.Id);
+        await CreateVacancy(acme.Id);
+
+        var overview = await Client.GetFromJsonAsync<List<CompanyOverviewResponse>>("/api/overview");
+
+        Assert.Equal(["acme BV", "Zeta"], overview!.Select(c => c.Name));
+    }
+
+    [Fact]
     public async Task Is_empty_when_nothing_is_active()
     {
         var company = await CreateCompany();

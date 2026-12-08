@@ -14,6 +14,7 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
     public async Task<IReadOnlyList<CompanyResponse>> GetAll(CancellationToken ct) =>
         await db.Companies.AsNoTracking()
             .OrderBy(c => c.Name)
+            .ThenBy(c => c.Id)
             .Select(c => new CompanyResponse(c.Id, c.Name, c.Address))
             .ToListAsync(ct);
 
@@ -27,7 +28,7 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<CompanyResponse>> Create(CompanyRequest request, CancellationToken ct)
     {
-        var company = new Company { Name = request.Name.Trim(), Address = request.Address.Trim() };
+        var company = new Company { Name = request.Name, Address = request.Address };
         db.Companies.Add(company);
         await db.SaveChangesAsync(ct);
         return CreatedAtAction(nameof(Get), new { id = company.Id }, CompanyResponse.From(company));
@@ -42,9 +43,17 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
             return NotFound();
         }
 
-        company.Name = request.Name.Trim();
-        company.Address = request.Address.Trim();
-        await db.SaveChangesAsync(ct);
+        company.Name = request.Name;
+        company.Address = request.Address;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound(); // deleted by another request after it was loaded
+        }
+
         return CompanyResponse.From(company);
     }
 
@@ -67,6 +76,7 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
         return await db.Vacancies.AsNoTracking()
             .Where(v => v.CompanyId == id)
             .OrderBy(v => v.Title)
+            .ThenBy(v => v.Id)
             .Select(v => new VacancyResponse(v.Id, v.Title, v.Description, v.IsActive, v.CompanyId))
             .ToListAsync(ct);
     }
@@ -82,13 +92,21 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
 
         var vacancy = new Vacancy
         {
-            Title = request.Title.Trim(),
-            Description = Text.NormalizeOptional(request.Description),
+            Title = request.Title,
+            Description = Text.NullIfBlank(request.Description),
             IsActive = true,
             CompanyId = id,
         };
         db.Vacancies.Add(vacancy);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (DbErrors.IsForeignKeyViolation(e))
+        {
+            return NotFound(); // the company was deleted after the existence check
+        }
+
         return CreatedAtAction(nameof(VacanciesController.Get), "Vacancies", new { id = vacancy.Id }, VacancyResponse.From(vacancy));
     }
 }

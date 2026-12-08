@@ -130,4 +130,12 @@ public class CompaniesApiTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Create_rejects_an_address_that_is_too_long()
+    {
+        var response = await Client.PostAsJsonAsync("/api/companies", new { name = "Acme", address = new string('a', 501) });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }

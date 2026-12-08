@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using VacatureOverview.Api.Contracts;
@@ -6,9 +7,13 @@ namespace VacatureOverview.Api.Tests;
 
 public abstract class ApiTestBase : IDisposable
 {
-    private readonly ApiFactory _factory = new();
+    private readonly ApiFactory _factory;
 
-    protected ApiTestBase() => Client = _factory.CreateClient();
+    protected ApiTestBase(params IInterceptor[] interceptors)
+    {
+        _factory = new ApiFactory(interceptors);
+        Client = _factory.CreateClient();
+    }
 
     protected HttpClient Client { get; }
 

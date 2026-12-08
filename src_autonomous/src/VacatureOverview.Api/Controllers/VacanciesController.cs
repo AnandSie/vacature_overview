@@ -35,13 +35,17 @@ public class VacanciesController(VacatureDbContext db) : ControllerBase
 
         var vacancy = new Vacancy
         {
-            Title = request.Title.Trim(),
-            Description = Text.NormalizeOptional(request.Description),
+            Title = request.Title,
+            Description = Text.NullIfBlank(request.Description),
             IsActive = request.IsActive,
             CompanyId = request.CompanyId,
         };
         db.Vacancies.Add(vacancy);
-        await db.SaveChangesAsync(ct);
+        if (!await TrySave(ct))
+        {
+            return UnknownCompany();
+        }
+
         return CreatedAtAction(nameof(Get), new { id = vacancy.Id }, VacancyResponse.From(vacancy));
     }
 
@@ -60,11 +64,22 @@ public class VacanciesController(VacatureDbContext db) : ControllerBase
             return UnknownCompany();
         }
 
-        vacancy.Title = request.Title.Trim();
-        vacancy.Description = Text.NormalizeOptional(request.Description);
+        vacancy.Title = request.Title;
+        vacancy.Description = Text.NullIfBlank(request.Description);
         vacancy.IsActive = request.IsActive;
         vacancy.CompanyId = request.CompanyId;
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            if (!await TrySave(ct))
+            {
+                return UnknownCompany();
+            }
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound(); // deleted by another request after it was loaded
+        }
+
         return VacancyResponse.From(vacancy);
     }
 
@@ -73,6 +88,20 @@ public class VacanciesController(VacatureDbContext db) : ControllerBase
     {
         var deleted = await db.Vacancies.Where(v => v.Id == id).ExecuteDeleteAsync(ct);
         return deleted == 0 ? NotFound() : NoContent();
+    }
+
+    /// <summary>Saves; false when the company was deleted after the existence check.</summary>
+    private async Task<bool> TrySave(CancellationToken ct)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException e) when (DbErrors.IsForeignKeyViolation(e))
+        {
+            return false;
+        }
     }
 
     private ActionResult UnknownCompany()

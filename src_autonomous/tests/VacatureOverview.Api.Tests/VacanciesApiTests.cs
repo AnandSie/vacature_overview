@@ -128,4 +128,51 @@ public class VacanciesApiTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Update_without_is_active_or_description_reactivates_and_clears_them()
+    {
+        var company = await CreateCompany();
+        var vacancy = await CreateVacancy(company.Id, "Developer", "Writes code", isActive: false);
+
+        await Client.PutAsJsonAsync($"/api/vacancies/{vacancy.Id}", new { title = "Developer", companyId = company.Id });
+
+        var fetched = await Client.GetFromJsonAsync<VacancyResponse>($"/api/vacancies/{vacancy.Id}");
+        Assert.Equal(new VacancyResponse(vacancy.Id, "Developer", null, true, company.Id), fetched);
+    }
+
+    [Fact]
+    public async Task Create_rejects_a_description_that_is_too_long()
+    {
+        var company = await CreateCompany();
+
+        var response = await Client.PostAsJsonAsync("/api/vacancies",
+            new { title = "Developer", description = new string('a', 4001), companyId = company.Id });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Length_limits_apply_to_the_trimmed_text()
+    {
+        var company = await CreateCompany();
+        var title = new string('a', 200);
+
+        var created = await CreateVacancy(company.Id, $" {title} ");
+
+        Assert.Equal(title, created.Title);
+    }
+
+    [Fact]
+    public async Task Get_all_sorts_titles_case_insensitively()
+    {
+        var company = await CreateCompany();
+        await CreateVacancy(company.Id, "beta");
+        await CreateVacancy(company.Id, "Alpha");
+        await CreateVacancy(company.Id, "Gamma");
+
+        var vacancies = await Client.GetFromJsonAsync<List<VacancyResponse>>("/api/vacancies");
+
+        Assert.Equal(["Alpha", "beta", "Gamma"], vacancies!.Select(v => v.Title));
+    }
 }

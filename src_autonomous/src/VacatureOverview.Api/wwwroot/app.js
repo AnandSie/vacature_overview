@@ -16,16 +16,35 @@ function element(tag, text, className) {
   return el;
 }
 
+class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// The API answers in English; the page speaks Dutch.
+const fieldMessages = {
+  title: "Titel is verplicht en mag maximaal 200 tekens hebben.",
+  description: "Omschrijving mag maximaal 4000 tekens hebben.",
+};
+
 async function fetchJson(url, options) {
   const response = await fetch(url, options);
   if (!response.ok) {
-    let message = `Er ging iets mis (${response.status}).`;
-    try {
-      const problem = await response.json();
-      if (problem.errors) message = Object.values(problem.errors).flat().join(" ");
-      else if (problem.title) message = problem.title;
-    } catch { /* no JSON body */ }
-    throw new Error(message);
+    let message = `Er ging iets mis (${response.status}). Probeer het later opnieuw.`;
+    if (response.status === 400) {
+      try {
+        const problem = await response.json();
+        const fields = Object.keys(problem.errors ?? {}).map(f => fieldMessages[f.toLowerCase()]).filter(Boolean);
+        message = fields.length > 0 ? fields.join(" ") : "De invoer is ongeldig.";
+      } catch {
+        message = "De invoer is ongeldig.";
+      }
+    } else if (response.status === 404) {
+      message = "Niet gevonden.";
+    }
+    throw new ApiError(response.status, message);
   }
   return response.status === 204 ? null : response.json();
 }
@@ -58,14 +77,18 @@ function renderCompany(company) {
 async function loadCompanies() {
   try {
     const companies = await fetchJson("/api/companies");
+    const selected = companySelect.value;
     const options = companies.map(c => {
       const option = element("option", c.name);
       option.value = String(c.id);
       return option;
     });
     companySelect.replaceChildren(companySelect.options[0], ...options);
+    if (companies.some(c => String(c.id) === selected)) companySelect.value = selected;
+    return true;
   } catch (error) {
     formStatus.textContent = `Kon de bedrijven niet laden: ${error.message}`;
+    return false;
   }
 }
 
@@ -73,6 +96,8 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   const title = titleInput.value.trim();
   if (!companySelect.value) {
+    // The list may be empty because loading failed: try again before asking.
+    if (companySelect.options.length <= 1) await loadCompanies();
     formStatus.textContent = "Kies een bedrijf.";
     companySelect.focus();
     return;
@@ -96,7 +121,13 @@ form.addEventListener("submit", async event => {
     formStatus.textContent = "Vacature opgeslagen.";
     await loadOverview();
   } catch (error) {
-    formStatus.textContent = error.message;
+    if (error instanceof ApiError && error.status === 404) {
+      // The company was deleted after the list loaded.
+      await loadCompanies();
+      formStatus.textContent = "Dit bedrijf bestaat niet meer. Kies een ander bedrijf.";
+    } else {
+      formStatus.textContent = error.message;
+    }
   } finally {
     submitButton.disabled = false;
   }

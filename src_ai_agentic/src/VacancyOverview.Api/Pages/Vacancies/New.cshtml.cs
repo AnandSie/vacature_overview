@@ -40,6 +40,9 @@ public sealed class NewVacancyModel(ListCompaniesHandler listCompanies, CreateVi
     /// </summary>
     public IReadOnlyDictionary<string, string[]> Errors { get; private set; } = new Dictionary<string, string[]>();
 
+    /// <summary>Whether this page shows a rejected submit, which keeps the entered values and shows its errors.</summary>
+    public bool Rejected => Errors.Count > 0;
+
     /// <summary>The messages for <paramref name="field"/>, or none when it is valid.</summary>
     public IReadOnlyList<string> ErrorsFor(string field) =>
         Errors.TryGetValue(field, out var messages) ? messages : [];

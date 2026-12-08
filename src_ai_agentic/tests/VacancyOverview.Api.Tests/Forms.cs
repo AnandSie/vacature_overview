@@ -42,6 +42,16 @@ internal static class Forms
         this HttpClient client, string path, IReadOnlyDictionary<string, string> fields)
     {
         var page = await client.GetPageAsync(path);
+        return await client.SubmitFormAsync(page, path, fields);
+    }
+
+    /// <summary>
+    /// POSTs <paramref name="fields"/> to <paramref name="path"/> with the anti-forgery token of
+    /// <paramref name="page"/>, loaded earlier, as submitting its form after the data behind it changed would.
+    /// </summary>
+    public static async Task<HttpResponseMessage> SubmitFormAsync(
+        this HttpClient client, IDocument page, string path, IReadOnlyDictionary<string, string> fields)
+    {
         var token = page.QuerySelector($"form input[name={AntiForgeryField}]")?.GetAttribute("value");
         Assert.NotNull(token);
 

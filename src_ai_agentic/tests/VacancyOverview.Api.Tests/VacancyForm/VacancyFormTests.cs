@@ -269,6 +269,25 @@ public sealed class VacancyFormTests : IDisposable
     }
 
     [Fact]
+    public async Task Deleting_the_only_company_after_the_form_was_loaded_still_shows_the_form_with_the_error_and_entered_values()
+    {
+        var gone = await CreateCompany("Gone");
+        var loaded = await _client.GetPageAsync(FormPath);
+        (await _client.DeleteAsync($"/companies/{gone}")).EnsureSuccessStatusCode();
+
+        var response = await _client.SubmitFormAsync(
+            loaded, FormPath, Forms.Vacancy(gone, title: "Backend developer", description: "Builds the API."));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await Forms.ParseAsync(response);
+        Assert.Null(page.QuerySelector(".no-companies"));
+        Assert.Equal(["No Company exists with the given companyId."], ErrorsAt(page, "companyId"));
+        var form = page.QuerySelector(".vacancy-form")!;
+        Assert.Equal("Backend developer", form.QuerySelector("input[name=title]")?.GetAttribute("value"));
+        Assert.Equal("Builds the API.", form.QuerySelector("textarea[name=description]")?.TextContent);
+    }
+
+    [Fact]
     public async Task Every_invalid_field_is_reported_in_one_response()
     {
         await CreateCompany("Acme");

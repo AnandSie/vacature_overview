@@ -21,7 +21,8 @@
     {
         <p class="confirmation">Your vacancy has been received. It will appear once it has been activated.</p>
     }
-    @if (Model.Companies.Count == 0)
+    @* A rejected submit always shows the form again, even when its Company was the last one and has been deleted. *@
+    @if (Model.Companies.Count == 0 && !Model.Rejected)
     {
         <p class="no-companies">There are no companies yet.</p>
     }

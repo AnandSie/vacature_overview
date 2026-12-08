@@ -84,7 +84,15 @@ function renderCompany(company) {
   return item;
 }
 
-async function loadCompanies() {
+// Loads run one after another, so an older response can never overwrite a newer one.
+let companiesLoad = Promise.resolve();
+
+function loadCompanies() {
+  companiesLoad = companiesLoad.then(fetchCompanies);
+  return companiesLoad;
+}
+
+async function fetchCompanies() {
   try {
     const companies = await fetchJson("/api/companies");
     const selected = companySelect.value;

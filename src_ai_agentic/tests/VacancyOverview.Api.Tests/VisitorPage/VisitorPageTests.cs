@@ -41,8 +41,8 @@ public sealed class VisitorPageTests : IDisposable
     public async Task A_company_with_active_and_inactive_vacancies_shows_only_its_active_ones()
     {
         var acme = await CreateCompany("Acme");
-        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
-        await CreateVacancy("Designer", "Designs the backoffice.", acme, isActive: false);
+        await CreateVacancy("Backend developer", acme, isActive: true);
+        await CreateVacancy("Designer", acme, isActive: false);
 
         var page = await GetPage();
 
@@ -54,9 +54,9 @@ public sealed class VisitorPageTests : IDisposable
     public async Task Companies_with_only_inactive_vacancies_or_none_at_all_are_left_out()
     {
         var acme = await CreateCompany("Acme");
-        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+        await CreateVacancy("Backend developer", acme, isActive: true);
         var initech = await CreateCompany("Initech");
-        await CreateVacancy("Designer", "Designs the backoffice.", initech, isActive: false);
+        await CreateVacancy("Designer", initech, isActive: false);
         await CreateCompany("Globex");
 
         var page = await GetPage();
@@ -68,8 +68,8 @@ public sealed class VisitorPageTests : IDisposable
     public async Task Unlinked_vacancies_never_appear()
     {
         var acme = await CreateCompany("Acme");
-        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
-        await CreateVacancy("Tester", "Tests the backoffice.", companyId: null, isActive: false);
+        await CreateVacancy("Backend developer", acme, isActive: true);
+        await CreateVacancy("Tester", companyId: null, isActive: false);
 
         var page = await GetPage();
 
@@ -84,7 +84,7 @@ public sealed class VisitorPageTests : IDisposable
         foreach (var name in new[] { "Zeta", "acme", "Mango" })
         {
             var company = await CreateCompany(name);
-            await CreateVacancy("Backend developer", "Builds the vacancy API.", company, isActive: true);
+            await CreateVacancy("Backend developer", company, isActive: true);
         }
 
         var page = await GetPage();
@@ -96,9 +96,9 @@ public sealed class VisitorPageTests : IDisposable
     public async Task Vacancies_under_a_company_are_ordered_by_title_ignoring_case()
     {
         var acme = await CreateCompany("Acme");
-        await CreateVacancy("Tester", "Tests the vacancy API.", acme, isActive: true);
-        await CreateVacancy("analyst", "Analyses vacancy requirements.", acme, isActive: true);
-        await CreateVacancy("Developer", "Builds the vacancy API.", acme, isActive: true);
+        await CreateVacancy("Tester", acme, isActive: true);
+        await CreateVacancy("analyst", acme, isActive: true);
+        await CreateVacancy("Developer", acme, isActive: true);
 
         var page = await GetPage();
 
@@ -179,7 +179,7 @@ public sealed class VisitorPageTests : IDisposable
     public async Task When_no_company_has_an_active_vacancy_a_short_message_is_shown()
     {
         var acme = await CreateCompany("Acme");
-        await CreateVacancy("Designer", "Designs the backoffice.", acme, isActive: false);
+        await CreateVacancy("Designer", acme, isActive: false);
 
         var page = await GetPage();
 
@@ -191,7 +191,7 @@ public sealed class VisitorPageTests : IDisposable
     public async Task The_message_for_no_vacancies_is_not_shown_when_a_company_is_listed()
     {
         var acme = await CreateCompany("Acme");
-        await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+        await CreateVacancy("Backend developer", acme, isActive: true);
 
         var page = await GetPage();
 
@@ -202,7 +202,7 @@ public sealed class VisitorPageTests : IDisposable
     public async Task The_page_shows_changes_made_through_the_api_the_next_time_it_is_loaded()
     {
         var acme = await CreateCompany("Acme");
-        var vacancy = await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
+        var vacancy = await CreateVacancy("Backend developer", acme, isActive: true);
         Assert.Equal(["Acme"], CompanyNamesOf(await GetPage()));
 
         var response = await _client.PutAsJsonAsync($"/vacancies/{vacancy}", Requests.Vacancy(companyId: acme, isActive: false));
@@ -239,6 +239,9 @@ public sealed class VisitorPageTests : IDisposable
 
     private static string? TextOf(IElement element, string selector) =>
         element.QuerySelector(selector)?.TextContent.Trim();
+
+    private Task<Guid> CreateVacancy(string title, Guid? companyId, bool isActive) =>
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, companyId: companyId, isActive: isActive));
 
     private Task<Guid> CreateVacancy(string title, string description, Guid? companyId, bool isActive) =>
         _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, description: description, companyId: companyId, isActive: isActive));

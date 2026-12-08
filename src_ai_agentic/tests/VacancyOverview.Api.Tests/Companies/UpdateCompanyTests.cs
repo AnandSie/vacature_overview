@@ -64,7 +64,9 @@ public sealed class UpdateCompanyTests : IDisposable
     [Fact]
     public async Task A_rejected_update_leaves_the_stored_company_unchanged()
     {
-        var id = await CreateCompany();
+        var id = await _client.PostCreatedAsync(
+            "/companies",
+            Requests.Company(name: "Acme", street: "Coolsingel", houseNumber: "40", postalCode: "3011 AD", city: "Rotterdam"));
 
         await _client.PutAsJsonAsync($"/companies/{id}", Requests.Company(name: "Acme Holding", street: "Damrak", houseNumber: "1", postalCode: "1012 LG", city: ""));
 

@@ -81,7 +81,7 @@ public sealed class ActiveVacancyTests
     [Fact]
     public void An_unlinked_vacancy_can_be_created_inactive()
     {
-        var vacancy = Valid.Vacancy();
+        var vacancy = Valid.Vacancy(companyId: null, isActive: false);
 
         Assert.False(vacancy.IsActive);
         Assert.Null(vacancy.CompanyId);
@@ -93,7 +93,7 @@ public sealed class ActiveVacancyTests
         var vacancy = Valid.Vacancy(title: "Backend developer", companyId: Acme, isActive: true);
 
         var exception = Assert.Throws<DomainValidationException>(
-            () => vacancy.UpdateWith(title: "Frontend developer", isActive: true));
+            () => vacancy.UpdateWith(title: "Frontend developer", companyId: null, isActive: true));
 
         Assert.Equal(["isActive"], exception.Errors.Keys);
         Assert.Equal("Backend developer", vacancy.Title);

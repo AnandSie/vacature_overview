@@ -17,7 +17,7 @@ public sealed class CompanyTests
     [Fact]
     public void Creating_a_company_trims_every_field()
     {
-        var company = Company.Create("  Acme ", " Coolsingel ", " 40 ", " 3011 AD ", " Rotterdam\t");
+        var company = Valid.Company(name: "  Acme ", street: " Coolsingel ", houseNumber: " 40 ", postalCode: " 3011 AD ", city: " Rotterdam\t");
 
         Assert.Equal("Acme", company.Name);
         Assert.Equal("Coolsingel", company.Address.Street);
@@ -134,7 +134,7 @@ public sealed class CompanyTests
         var company = Valid.Company();
         var id = company.Id;
 
-        company.Update(" Acme Holding ", " Damrak ", " 1 ", " 1012 LG ", " Amsterdam ");
+        company.UpdateWith(name: " Acme Holding ", street: " Damrak ", houseNumber: " 1 ", postalCode: " 1012 LG ", city: " Amsterdam ");
 
         Assert.Equal(id, company.Id);
         Assert.Equal("Acme Holding", company.Name);
@@ -147,7 +147,7 @@ public sealed class CompanyTests
         var company = Valid.Company();
 
         var exception = Assert.Throws<DomainValidationException>(
-            () => company.Update(" ", null, new string('x', 11), "", new string('x', 101)));
+            () => company.UpdateWith(name: " ", street: null, houseNumber: new string('x', 11), postalCode: "", city: new string('x', 101)));
 
         Assert.Equal(
             ["address.city", "address.houseNumber", "address.postalCode", "address.street", "name"],
@@ -170,7 +170,7 @@ public sealed class CompanyTests
     public void Every_failed_field_is_reported_at_once()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Company.Create(" ", null, new string('x', 11), "", new string('x', 101)));
+            () => Valid.Company(name: " ", street: null, houseNumber: new string('x', 11), postalCode: "", city: new string('x', 101)));
 
         Assert.Equal(
             ["address.city", "address.houseNumber", "address.postalCode", "address.street", "name"],

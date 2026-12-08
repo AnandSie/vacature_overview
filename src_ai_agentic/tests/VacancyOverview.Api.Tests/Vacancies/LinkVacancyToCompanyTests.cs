@@ -239,7 +239,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
     }
 
     private Task<Guid> CreateVacancy(string title, Guid? companyId) =>
-        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, description: $"Works as {title}.", companyId: companyId));
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, companyId: companyId));
 
     private Task<Guid> CreateCompany(string name) =>
         _client.PostCreatedAsync("/companies", Requests.Company(name: name));

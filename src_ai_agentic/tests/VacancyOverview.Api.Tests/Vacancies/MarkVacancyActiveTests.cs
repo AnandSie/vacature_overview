@@ -110,7 +110,7 @@ public sealed class MarkVacancyActiveTests : IDisposable
     [Fact]
     public async Task An_active_vacancy_without_a_company_is_reported_together_with_the_other_failed_fields()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(title: new string('x', 201), isActive: true));
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(title: new string('x', 201), companyId: null, isActive: true));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["isActive", "title"], await ErrorKeysOf(response));
@@ -186,7 +186,7 @@ public sealed class MarkVacancyActiveTests : IDisposable
         _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(companyId: companyId, isActive: isActive));
 
     private Task<Guid> CreateVacancy(string title, Guid? companyId, bool isActive) =>
-        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, description: $"Works as {title}.", companyId: companyId, isActive: isActive));
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, companyId: companyId, isActive: isActive));
 
     private static async Task<string[]> ErrorKeysOf(HttpResponseMessage response) =>
         (await ErrorsOf(response)).Keys.Order().ToArray();

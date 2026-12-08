@@ -10,7 +10,7 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void A_vacancy_created_without_a_company_is_unlinked()
     {
-        var vacancy = Valid.Vacancy();
+        var vacancy = Valid.Vacancy(companyId: null);
 
         Assert.Null(vacancy.CompanyId);
     }
@@ -26,7 +26,7 @@ public sealed class LinkVacancyToCompanyTests
     [Fact]
     public void Updating_an_unlinked_vacancy_with_a_company_links_it()
     {
-        var vacancy = Valid.Vacancy();
+        var vacancy = Valid.Vacancy(companyId: null);
 
         vacancy.UpdateWith(companyId: Acme);
 

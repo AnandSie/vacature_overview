@@ -51,9 +51,9 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     [Fact]
     public async Task Listing_orders_vacancies_by_title_ignoring_case()
     {
-        await CreateVacancy("Tester", "Tests the vacancy API.");
-        await CreateVacancy("analyst", "Analyses vacancy requirements.");
-        await CreateVacancy("Developer", "Builds the vacancy API.");
+        await CreateVacancy("Tester");
+        await CreateVacancy("analyst");
+        await CreateVacancy("Developer");
 
         var body = await _client.GetFromJsonAsync<JsonElement>("/vacancies");
 
@@ -65,7 +65,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     [Fact]
     public async Task Updating_a_vacancy_returns_204_and_replaces_its_trimmed_title_and_description()
     {
-        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+        var id = await CreateVacancy("Backend developer");
 
         var response = await _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(title: "  Frontend developer ", description: "\tBuilds the backoffice screens.\n"));
 
@@ -94,7 +94,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     [Fact]
     public async Task An_update_with_an_empty_body_is_rejected_for_every_field()
     {
-        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+        var id = await CreateVacancy("Backend developer");
 
         var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new { });
 
@@ -113,7 +113,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     [Fact]
     public async Task Deleting_a_vacancy_returns_204_after_which_it_is_not_found()
     {
-        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+        var id = await CreateVacancy("Backend developer");
 
         var response = await _client.DeleteAsync($"/vacancies/{id}");
 
@@ -124,8 +124,8 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     [Fact]
     public async Task Deleting_a_vacancy_leaves_the_other_vacancies_listed()
     {
-        var deleted = await CreateVacancy("Backend developer", "Builds the vacancy API.");
-        var kept = await CreateVacancy("Tester", "Tests the vacancy API.");
+        var deleted = await CreateVacancy("Backend developer");
+        var kept = await CreateVacancy("Tester");
 
         await _client.DeleteAsync($"/vacancies/{deleted}");
 
@@ -162,6 +162,9 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
         Assert.Equal(400, body.GetProperty("status").GetInt32());
         return body.GetProperty("errors").EnumerateObject().Select(error => error.Name).Order().ToArray();
     }
+
+    private Task<Guid> CreateVacancy(string title) =>
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title));
 
     private Task<Guid> CreateVacancy(string title, string description) =>
         _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, description: description));

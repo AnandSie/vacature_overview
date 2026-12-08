@@ -93,6 +93,20 @@ public sealed class VisitorPageTests : IDisposable
     }
 
     [Fact]
+    public async Task Vacancies_under_a_company_are_ordered_by_title_ignoring_case()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Tester", "Tests the vacancy API.", acme, isActive: true);
+        await CreateVacancy("analyst", "Analyses vacancy requirements.", acme, isActive: true);
+        await CreateVacancy("Developer", "Builds the vacancy API.", acme, isActive: true);
+
+        var page = await GetPage();
+
+        var company = Assert.Single(page.QuerySelectorAll(".company"));
+        Assert.Equal(["analyst", "Developer", "Tester"], VacancyTitlesOf(company));
+    }
+
+    [Fact]
     public async Task When_no_company_has_an_active_vacancy_a_short_message_is_shown()
     {
         var acme = await CreateCompany("Acme");

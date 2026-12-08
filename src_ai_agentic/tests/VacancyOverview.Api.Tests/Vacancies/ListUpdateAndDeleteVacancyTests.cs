@@ -105,7 +105,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     [Fact]
     public async Task Updating_an_unknown_vacancy_returns_404_problem_details()
     {
-        var response = await _client.PutAsJsonAsync($"/vacancies/{Guid.NewGuid()}", Requests.Vacancy(title: "Frontend developer", description: "Builds the backoffice screens."));
+        var response = await _client.PutAsJsonAsync($"/vacancies/{Guid.NewGuid()}", Requests.Vacancy());
 
         await AssertNotFoundProblem(response);
     }

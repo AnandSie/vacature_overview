@@ -16,7 +16,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
 
     public void Dispose() => _factory.Dispose();
 
-    private static object ValidVacancy() => Requests.Vacancy(description: "Builds and maintains the vacancy API.");
+    private static object ValidVacancy() => Requests.Vacancy(title: "Backend developer", description: "Builds and maintains the vacancy API.");
 
     [Fact]
     public async Task Creating_a_valid_vacancy_returns_201_with_the_vacancy_and_its_location()

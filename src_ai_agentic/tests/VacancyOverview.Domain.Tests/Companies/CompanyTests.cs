@@ -157,7 +157,7 @@ public sealed class CompanyTests
     [Fact]
     public void A_rejected_update_leaves_the_company_unchanged()
     {
-        var company = Valid.Company();
+        var company = Valid.Company(name: "Acme", street: "Coolsingel", houseNumber: "40", postalCode: "3011 AD", city: "Rotterdam");
 
         Assert.Throws<DomainValidationException>(
             () => company.UpdateWith(name: "Acme Holding", street: "Damrak", houseNumber: "1", postalCode: "1012 LG", city: " "));

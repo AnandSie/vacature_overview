@@ -23,7 +23,7 @@ A migration that changes existing data (a backfill, a split column) gets a test 
 
 Each test class creates `new ApiFactory()` in a field, creates its `HttpClient` from it, and disposes the factory in `Dispose()`. Every factory gets its own fresh in-memory SQLite database, so tests never share data. Pass a connection string to `ApiFactory` for a file database (used to prove data survives a restart).
 
-Build request bodies with `Requests` (API tests) and Companies and Vacancies with `Valid` (domain tests). A test passes only the fields it is about, so a new required field is added in the builder once. Spell a body out by hand only when the test is about its shape, such as an omitted or malformed field.
+Build request bodies with `Requests` (API tests) and Companies and Vacancies with `Valid` (domain tests). A test passes the fields it is about and every value it asserts on, and leaves the rest to the builder, so a new required field is added in the builder once. Spell a body out by hand only when the test is about its shape, such as an omitted or malformed field.
 
 ## Validation and errors
 

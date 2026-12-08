@@ -205,7 +205,7 @@ public sealed class VisitorPageTests : IDisposable
         var vacancy = await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
         Assert.Equal(["Acme"], CompanyNamesOf(await GetPage()));
 
-        var response = await _client.PutAsJsonAsync($"/vacancies/{vacancy}", Requests.Vacancy(companyId: acme));
+        var response = await _client.PutAsJsonAsync($"/vacancies/{vacancy}", Requests.Vacancy(companyId: acme, isActive: false));
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         Assert.Empty(CompanyNamesOf(await GetPage()));

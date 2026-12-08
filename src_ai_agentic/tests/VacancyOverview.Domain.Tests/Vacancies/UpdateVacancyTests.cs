@@ -101,7 +101,7 @@ public sealed class UpdateVacancyTests
     [Fact]
     public void A_rejected_update_leaves_the_vacancy_unchanged()
     {
-        var vacancy = ExistingVacancy();
+        var vacancy = Valid.Vacancy(title: "Backend developer", description: "Builds the API.");
 
         Assert.Throws<DomainValidationException>(() => vacancy.UpdateWith(title: "Frontend developer", description: " "));
 

@@ -98,7 +98,7 @@ public sealed class MarkVacancyActiveTests : IDisposable
     [Fact]
     public async Task Creating_an_active_vacancy_without_a_company_returns_400_on_is_active_and_creates_nothing()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(isActive: true));
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(companyId: null, isActive: true));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var errors = await ErrorsOf(response);

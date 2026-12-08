@@ -48,7 +48,7 @@ public sealed class LinkVacancyToCompanyTests
     {
         var vacancy = Valid.Vacancy(companyId: Acme);
 
-        vacancy.UpdateWith();
+        vacancy.UpdateWith(companyId: null);
 
         Assert.Null(vacancy.CompanyId);
     }

@@ -107,6 +107,34 @@ public sealed class VisitorPageTests : IDisposable
     }
 
     [Fact]
+    public async Task Markup_in_company_and_vacancy_content_is_shown_as_text()
+    {
+        var acme = await CreateCompany(
+            "<b>Acme</b>",
+            "<i>Coolsingel</i>",
+            "<u>40</u>",
+            "<q>301</q>",
+            "<em>Rotterdam</em>");
+        await CreateVacancy(
+            "<h1>Developer</h1>",
+            "<script>alert('x')</script> & more",
+            acme,
+            isActive: true);
+
+        var page = await GetPage();
+
+        Assert.Empty(page.QuerySelectorAll("script, b, i, u, q, em, .vacancy h1"));
+        var company = Assert.Single(page.QuerySelectorAll(".company"));
+        Assert.Equal("<b>Acme</b>", TextOf(company, ".company-name"));
+        Assert.Equal("<i>Coolsingel</i>", TextOf(company, ".street"));
+        Assert.Equal("<u>40</u>", TextOf(company, ".house-number"));
+        Assert.Equal("<q>301</q>", TextOf(company, ".postal-code"));
+        Assert.Equal("<em>Rotterdam</em>", TextOf(company, ".city"));
+        Assert.Equal("<h1>Developer</h1>", TextOf(company, ".vacancy-title"));
+        Assert.Equal("<script>alert('x')</script> & more", TextOf(company, ".vacancy-description"));
+    }
+
+    [Fact]
     public async Task When_no_company_has_an_active_vacancy_a_short_message_is_shown()
     {
         var acme = await CreateCompany("Acme");

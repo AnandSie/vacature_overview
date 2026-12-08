@@ -70,3 +70,8 @@ by another request while a create or update runs gives 404 (or 400 for an unknow
 - **PUT is a full replace**: omitting `isActive` sets it back to `true`, omitting `description` clears it.
 - **One project.** Domain, data and API live in folders of a single project; the MVP is too small to
   earn separate assemblies.
+
+## Session log
+
+How this version was built, in one Claude Code session: [`docs/session-log/session.html`](docs/session-log/session.html)
+(also as [Markdown](docs/session-log/session.md)).

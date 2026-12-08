@@ -25,6 +25,19 @@ internal sealed class ValidationErrors
         return trimmed;
     }
 
+    /// <summary>Records an error when a required value is missing.</summary>
+    /// <returns>The value; meaningless when an error was recorded.</returns>
+    public T Required<T>(T? value, string field)
+        where T : struct
+    {
+        if (value is null)
+        {
+            Add(field, $"The {field} field is required.");
+        }
+
+        return value.GetValueOrDefault();
+    }
+
     public void ThrowIfAny()
     {
         if (_errors.Count > 0)
@@ -34,7 +47,8 @@ internal sealed class ValidationErrors
         }
     }
 
-    private void Add(string field, string message)
+    /// <summary>Records a failed rule for <paramref name="field"/>, keyed by its API name.</summary>
+    public void Add(string field, string message)
     {
         if (!_errors.TryGetValue(field, out var messages))
         {

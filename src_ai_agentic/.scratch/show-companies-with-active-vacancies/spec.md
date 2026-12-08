@@ -1,6 +1,6 @@
 # Spec: Show Companies with their Active Vacancies to Visitors
 
-Status: ready-for-agent
+Status: resolved
 
 Source: User Story 2 ("Als een web-gebruiker wil ik een lijst van bedrijven met bijbehorende vacaturen kunnen zien. Toon alleen bedrijven waarvan op zijn minst 1 vacature actief is."). Vocabulary follows `GLOSSARY.md`, which defines Active Vacancy and Visitor. Decisions respect ADRs 0001–0004 in `docs/adr/`. ADR 0004 was made for this story.
 
@@ -132,3 +132,7 @@ A Backoffice Employee marks each Vacancy active or inactive through the existing
 - ADR 0004 records why the page is served by the Api host. Don't split it into its own host as part of this story.
 - Visitor is a deliberately broad term. If a later story narrows the audience (for example people who apply), rename it in `GLOSSARY.md`, not ad hoc in code.
 - Run `scripts/check.sh` before each commit. The model change needs its migration in the same commit (`docs/agents/development.md`).
+
+## Comments
+
+Resolved on branch `show-companies-with-active-vacancies` by `/implement-spec`: 01 `d7be6ce`..`7568c0d`, 02 `44a9273`..`420b76e`, 03 `9338cf6`..`26f0a39`; code-review fixes `1bba1aa`..`b035e8f` (one home for the Active Vacancy predicate and for case-insensitive ordering, Visitor read model reuses AddressResponse, line splitting moved to the page model, lone `\r` test).

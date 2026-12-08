@@ -7,8 +7,8 @@ public sealed class VacancyTests
     [Fact]
     public void Creating_a_vacancy_gives_it_a_new_id()
     {
-        var first = Vacancy.Create("Backend developer", "Builds the API.", companyId: null);
-        var second = Vacancy.Create("Backend developer", "Builds the API.", companyId: null);
+        var first = Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: false);
+        var second = Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: false);
 
         Assert.NotEqual(Guid.Empty, first.Id);
         Assert.NotEqual(first.Id, second.Id);
@@ -17,7 +17,7 @@ public sealed class VacancyTests
     [Fact]
     public void Creating_a_vacancy_trims_every_field()
     {
-        var vacancy = Vacancy.Create("  Backend developer ", "\tBuilds the API.\n", companyId: null);
+        var vacancy = Vacancy.Create("  Backend developer ", "\tBuilds the API.\n", companyId: null, isActive: false);
 
         Assert.Equal("Backend developer", vacancy.Title);
         Assert.Equal("Builds the API.", vacancy.Description);
@@ -30,7 +30,7 @@ public sealed class VacancyTests
     public void A_blank_title_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.Create(blank, "Builds the API.", companyId: null));
+            () => Vacancy.Create(blank, "Builds the API.", companyId: null, isActive: false));
 
         Assert.Equal(["title"], exception.Errors.Keys);
     }
@@ -40,14 +40,14 @@ public sealed class VacancyTests
     public void A_blank_description_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.Create("Backend developer", blank, companyId: null));
+            () => Vacancy.Create("Backend developer", blank, companyId: null, isActive: false));
 
         Assert.Equal(["description"], exception.Errors.Keys);
     }
 
     private static Vacancy CreateWith(string field, string value) => Vacancy.Create(
         field == "title" ? value : "Backend developer",
-        field == "description" ? value : "Builds the API.", companyId: null);
+        field == "description" ? value : "Builds the API.", companyId: null, isActive: false);
 
     [Theory]
     [InlineData("title", 200)]
@@ -84,7 +84,7 @@ public sealed class VacancyTests
     public void Every_failed_field_is_reported_together()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Vacancy.Create(" ", new string('x', 4001), companyId: null));
+            () => Vacancy.Create(" ", new string('x', 4001), companyId: null, isActive: false));
 
         Assert.Equal(["description", "title"], exception.Errors.Keys.Order());
     }

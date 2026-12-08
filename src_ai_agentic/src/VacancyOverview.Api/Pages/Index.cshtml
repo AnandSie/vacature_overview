@@ -1,0 +1,51 @@
+@page "/"
+@model IndexModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vacancies</title>
+    <style>
+        body { font-family: sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        .company { border-top: 1px solid #ccc; margin-top: 1rem; padding-top: 1rem; }
+        .company-address { font-style: normal; }
+        .vacancy { margin-left: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Vacancies</h1>
+    @if (Model.Companies.Count == 0)
+    {
+        <p class="no-vacancies">There are no vacancies at the moment.</p>
+    }
+    @foreach (var company in Model.Companies)
+    {
+        <section class="company">
+            <h2 class="company-name">@company.Name</h2>
+            <address class="company-address">
+                <span class="street">@company.Address.Street</span>
+                <span class="house-number">@company.Address.HouseNumber</span><br>
+                <span class="postal-code">@company.Address.PostalCode</span>
+                <span class="city">@company.Address.City</span>
+            </address>
+            @foreach (var vacancy in company.Vacancies)
+            {
+                <article class="vacancy">
+                    <h3 class="vacancy-title">@vacancy.Title</h3>
+                    @* Each line is HTML-encoded; only the line breaks become markup. *@
+                    @{ var lines = IndexModel.LinesOf(vacancy.Description); }
+                    <p class="vacancy-description">@for (var i = 0; i < lines.Count; i++)
+                    {
+                        if (i > 0)
+                        {
+                            <br>
+                        }
+                        @lines[i]
+                    }</p>
+                </article>
+            }
+        </section>
+    }
+</body>
+</html>

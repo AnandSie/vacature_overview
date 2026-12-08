@@ -10,7 +10,7 @@ public sealed class CreateVacancyHandler(IVacancyRepository vacancies, ICompanyR
         var vacancy = await LinkedCompany.CheckExistsAlongsideAsync(
             companies,
             request.CompanyId,
-            () => Vacancy.Create(request.Title, request.Description, request.CompanyId),
+            () => Vacancy.Create(request.Title, request.Description, request.CompanyId, request.IsActive),
             cancellationToken);
 
         vacancies.Add(vacancy);

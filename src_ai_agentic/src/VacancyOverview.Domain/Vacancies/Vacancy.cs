@@ -9,12 +9,15 @@ public sealed class Vacancy
     public const int TitleMaximumLength = 200;
     public const int DescriptionMaximumLength = 4000;
 
-    private Vacancy(Guid id, string title, string description, Guid? companyId)
+    private const string IsActiveField = "isActive";
+
+    private Vacancy(Guid id, string title, string description, Guid? companyId, bool isActive)
     {
         Id = id;
         Title = title;
         Description = description;
         CompanyId = companyId;
+        IsActive = isActive;
     }
 
     // Used only when the persistence layer materialises a stored Vacancy.
@@ -31,35 +34,47 @@ public sealed class Vacancy
     /// <summary>The id of the Company this Vacancy is linked to, or <c>null</c> when it is unlinked.</summary>
     public Guid? CompanyId { get; private set; }
 
+    /// <summary>Whether this is an Active Vacancy, shown to Visitors.</summary>
+    public bool IsActive { get; private set; }
+
     /// <summary>
     /// Creates a Vacancy with a new id, linked to <paramref name="companyId"/> or unlinked when it is
-    /// <c>null</c>. Every text field is trimmed and checked; all failures are reported together in one
+    /// <c>null</c>. Every text field is trimmed and checked. <paramref name="isActive"/> is required,
+    /// and only a linked Vacancy can be active. All failures are reported together in one
     /// <see cref="DomainValidationException"/>. Whether the Company exists is not checked here.
     /// </summary>
-    public static Vacancy Create(string? title, string? description, Guid? companyId)
+    public static Vacancy Create(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        var (validTitle, validDescription) = Validate(title, description);
-        return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId);
+        var (validTitle, validDescription, validIsActive) = Validate(title, description, companyId, isActive);
+        return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId, validIsActive);
     }
 
     /// <summary>
-    /// Replaces the title, description and Company link, checked by exactly the same rules as
-    /// <see cref="Create"/>. A <c>null</c> <paramref name="companyId"/> unlinks the Vacancy.
+    /// Replaces the title, description, Company link and active state, checked by exactly the same
+    /// rules as <see cref="Create"/>. A <c>null</c> <paramref name="companyId"/> unlinks the Vacancy,
+    /// which is only allowed when it is also made inactive: a Vacancy never deactivates itself.
     /// When any field fails, nothing changes.
     /// </summary>
-    public void Update(string? title, string? description, Guid? companyId)
+    public void Update(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        (Title, Description) = Validate(title, description);
+        (Title, Description, IsActive) = Validate(title, description, companyId, isActive);
         CompanyId = companyId;
     }
 
-    private static (string Title, string Description) Validate(string? title, string? description)
+    private static (string Title, string Description, bool IsActive) Validate(
+        string? title, string? description, Guid? companyId, bool? isActive)
     {
         var errors = new ValidationErrors();
         var validTitle = errors.RequiredText(title, "title", TitleMaximumLength);
         var validDescription = errors.RequiredText(description, "description", DescriptionMaximumLength);
+        var validIsActive = errors.Required(isActive, IsActiveField);
+        if (validIsActive && companyId is null)
+        {
+            errors.Add(IsActiveField, "An active Vacancy must be linked to a Company.");
+        }
+
         errors.ThrowIfAny();
 
-        return (validTitle, validDescription);
+        return (validTitle, validDescription, validIsActive);
     }
 }

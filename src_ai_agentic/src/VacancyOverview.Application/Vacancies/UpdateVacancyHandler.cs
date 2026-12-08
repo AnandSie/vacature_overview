@@ -20,7 +20,7 @@ public sealed class UpdateVacancyHandler(IVacancyRepository vacancies, ICompanyR
         await LinkedCompany.CheckExistsAlongsideAsync(
             companies,
             request.CompanyId,
-            () => vacancy.Update(request.Title, request.Description, request.CompanyId),
+            () => vacancy.Update(request.Title, request.Description, request.CompanyId, request.IsActive),
             cancellationToken);
 
         await vacancies.SaveChangesAsync(cancellationToken);

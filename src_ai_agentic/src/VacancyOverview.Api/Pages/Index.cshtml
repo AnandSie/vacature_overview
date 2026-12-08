@@ -34,8 +34,8 @@
                 <article class="vacancy">
                     <h3 class="vacancy-title">@vacancy.Title</h3>
                     @* Each line is HTML-encoded; only the line breaks become markup. *@
-                    @{ var lines = vacancy.Description.Split(["\r\n", "\r", "\n"], StringSplitOptions.None); }
-                    <p class="vacancy-description">@for (var i = 0; i < lines.Length; i++)
+                    @{ var lines = IndexModel.LinesOf(vacancy.Description); }
+                    <p class="vacancy-description">@for (var i = 0; i < lines.Count; i++)
                     {
                         if (i > 0)
                         {

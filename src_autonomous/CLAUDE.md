@@ -7,4 +7,7 @@ relative to it, and work stays inside it. Git itself runs from the parent folder
 - Run `scripts/check.sh` before committing; it must pass.
 - After changing an entity or `VacatureDbContext`, add a migration:
   `dotnet ef migrations add <Name> --project src/VacatureOverview.Api -o Data/Migrations`.
-- Every behaviour change gets an integration test in `tests/VacatureOverview.Api.Tests`.
+- Every behaviour change gets an integration test in `tests/VacatureOverview.Api.Tests`; web page
+  behaviour goes in `WebPageTests` (Playwright).
+- In a sandbox where browser downloads are blocked, point the tests at an installed Chromium with
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE` (see `README.md`).

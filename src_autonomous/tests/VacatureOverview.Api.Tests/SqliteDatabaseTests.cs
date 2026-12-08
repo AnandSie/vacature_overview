@@ -43,4 +43,14 @@ public class SqliteDatabaseTests
 
         Assert.Contains("Vacatures", error.Message);
     }
+
+    [Theory]
+    [InlineData("Data Source=")]
+    [InlineData("Mode=ReadWriteCreate")]
+    public void Empty_data_source_fails_clearly(string connectionString)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => SqliteDatabase.ResolveConnectionString(connectionString, ContentRoot));
+
+        Assert.Contains("Data Source", error.Message);
+    }
 }

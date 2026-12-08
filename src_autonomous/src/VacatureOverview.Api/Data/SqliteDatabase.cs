@@ -13,8 +13,13 @@ internal static class SqliteDatabase
     {
         var builder = new SqliteConnectionStringBuilder(connectionString
             ?? throw new InvalidOperationException("Connection string 'Vacatures' is missing."));
-        var isFile = !string.IsNullOrEmpty(builder.DataSource)
-            && builder.DataSource != ":memory:"
+        if (string.IsNullOrWhiteSpace(builder.DataSource))
+        {
+            // SQLite would give every connection its own throwaway database, losing the migrated schema.
+            throw new InvalidOperationException("Connection string 'Vacatures' has no Data Source.");
+        }
+
+        var isFile = builder.DataSource != ":memory:"
             && builder.Mode != SqliteOpenMode.Memory
             && !builder.DataSource.StartsWith("|DataDirectory|", StringComparison.OrdinalIgnoreCase)
             && !builder.DataSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase);

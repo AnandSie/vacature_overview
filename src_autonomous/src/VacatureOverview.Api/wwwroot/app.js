@@ -143,8 +143,11 @@ form.addEventListener("submit", async event => {
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       // The company was deleted after the page loaded.
+      const deleted = "Dit bedrijf bestaat niet meer.";
       const [loaded] = await Promise.all([loadCompanies(), loadOverview()]);
-      if (loaded) formStatus.textContent = "Dit bedrijf bestaat niet meer. Kies een ander bedrijf.";
+      formStatus.textContent = loaded
+        ? `${deleted} Kies een ander bedrijf.`
+        : `${deleted} ${formStatus.textContent}`; // keep the load error that loadCompanies wrote
     } else {
       formStatus.textContent = error.message;
     }

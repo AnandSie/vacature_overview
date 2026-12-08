@@ -28,7 +28,12 @@ scripts/check.sh
 ```
 
 Builds with warnings as errors, fails if the EF model has changes without a migration, and runs the
-integration tests (each test gets its own in-memory SQLite database, migrated like production).
+tests:
+
+- API integration tests: each test gets its own in-memory SQLite database, migrated like production.
+- Web page tests (`WebPageTests`): drive the page in headless Chromium through Playwright, against the
+  app on a real port with a temporary database file. Playwright downloads its Chromium on the first run;
+  to use a Chromium that is already installed instead, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
 
 ## API
 

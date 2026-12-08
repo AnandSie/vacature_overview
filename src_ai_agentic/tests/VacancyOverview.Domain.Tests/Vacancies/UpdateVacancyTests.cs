@@ -60,7 +60,7 @@ public sealed class UpdateVacancyTests
         var vacancy = ExistingVacancy();
         var value = $"  {new string('x', maximum)}  ";
 
-        UpdateWith(vacancy, field, value);
+        UpdateField(vacancy, field, value);
 
         Assert.Equal(maximum, field == "title" ? vacancy.Title.Length : vacancy.Description.Length);
     }
@@ -72,12 +72,12 @@ public sealed class UpdateVacancyTests
     {
         var tooLong = new string('x', length);
 
-        var exception = Assert.Throws<DomainValidationException>(() => UpdateWith(ExistingVacancy(), field, tooLong));
+        var exception = Assert.Throws<DomainValidationException>(() => UpdateField(ExistingVacancy(), field, tooLong));
 
         Assert.Equal([field], exception.Errors.Keys);
     }
 
-    private static void UpdateWith(Vacancy vacancy, string field, string value)
+    private static void UpdateField(Vacancy vacancy, string field, string value)
     {
         if (field == "title")
         {

@@ -16,12 +16,10 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
 
     public void Dispose() => _factory.Dispose();
 
-    private static object ValidCompany() => Requests.Company();
-
     [Fact]
     public async Task Creating_a_valid_company_returns_201_with_the_company_and_its_location()
     {
-        var response = await _client.PostAsJsonAsync("/companies", ValidCompany());
+        var response = await _client.PostAsJsonAsync("/companies", Requests.Company());
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -40,7 +38,7 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
     [Fact]
     public async Task A_created_company_can_be_retrieved_at_its_location()
     {
-        var created = await _client.PostAsJsonAsync("/companies", ValidCompany());
+        var created = await _client.PostAsJsonAsync("/companies", Requests.Company());
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
 
         var response = await _client.GetAsync(created.Headers.Location);

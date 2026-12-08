@@ -160,7 +160,7 @@ public sealed class CompanyTests
         var company = Valid.Company();
 
         Assert.Throws<DomainValidationException>(
-            () => company.UpdateWith(city: " "));
+            () => company.UpdateWith(name: "Acme Holding", street: "Damrak", houseNumber: "1", postalCode: "1012 LG", city: " "));
 
         Assert.Equal("Acme", company.Name);
         Assert.Equal(Address.Create("Coolsingel", "40", "3011 AD", "Rotterdam"), company.Address);

@@ -1,5 +1,15 @@
 @page "/vacancies/new"
 @model NewVacancyModel
+@{
+    // The messages of a rejected submit for one field, shown inside that field's .field.
+    void FieldErrors(string field)
+    {
+        foreach (var error in Model.ErrorsFor(field))
+        {
+            <p class="field-error" data-field="@field">@error</p>
+        }
+    }
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,18 +43,12 @@
             <div class="field">
                 <label for="title">Title</label>
                 <input id="title" name="title" type="text" value="@Model.Title">
-                @foreach (var error in Model.ErrorsFor("title"))
-                {
-                    <p class="field-error" data-field="title">@error</p>
-                }
+                @{ FieldErrors("title"); }
             </div>
             <div class="field">
                 <label for="description">Description (optional)</label>
                 <textarea id="description" name="description" rows="8">@Model.Description</textarea>
-                @foreach (var error in Model.ErrorsFor("description"))
-                {
-                    <p class="field-error" data-field="description">@error</p>
-                }
+                @{ FieldErrors("description"); }
             </div>
             <div class="field">
                 <label for="companyId">Company</label>
@@ -55,10 +59,7 @@
                         <option value="@company.Id" selected="@(company.Id == Model.CompanyId)">@company.Name</option>
                     }
                 </select>
-                @foreach (var error in Model.ErrorsFor("companyId"))
-                {
-                    <p class="field-error" data-field="companyId">@error</p>
-                }
+                @{ FieldErrors("companyId"); }
             </div>
             <button type="submit">Create vacancy</button>
         </form>

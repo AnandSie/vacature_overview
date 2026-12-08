@@ -158,6 +158,24 @@ public sealed class VisitorPageTests : IDisposable
     }
 
     [Fact]
+    public async Task Lone_carriage_returns_in_a_vacancy_description_are_kept_as_line_breaks()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Developer", "First line\rSecond line\rThird line", acme, isActive: true);
+
+        var page = await GetPage();
+
+        var description = Assert.Single(page.QuerySelectorAll(".vacancy-description"));
+        Assert.Equal(2, description.QuerySelectorAll("br").Length);
+        Assert.Equal(
+            ["First line", "Second line", "Third line"],
+            description.ChildNodes
+                .Where(node => node.NodeType == NodeType.Text)
+                .Select(node => node.TextContent.Trim())
+                .Where(text => text.Length > 0));
+    }
+
+    [Fact]
     public async Task When_no_company_has_an_active_vacancy_a_short_message_is_shown()
     {
         var acme = await CreateCompany("Acme");

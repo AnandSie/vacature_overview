@@ -37,12 +37,11 @@ public sealed class VacancyTests
 
     [Theory]
     [MemberData(nameof(BlankValues))]
-    public void A_blank_description_is_rejected(string? blank)
+    public void A_missing_or_blank_description_is_stored_as_empty(string? blank)
     {
-        var exception = Assert.Throws<DomainValidationException>(
-            () => Valid.Vacancy(description: blank));
+        var vacancy = Valid.Vacancy(description: blank);
 
-        Assert.Equal(["description"], exception.Errors.Keys);
+        Assert.Equal("", vacancy.Description);
     }
 
     private static Vacancy CreateWith(string field, string value) =>

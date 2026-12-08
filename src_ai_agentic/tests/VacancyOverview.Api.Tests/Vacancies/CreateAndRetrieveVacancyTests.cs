@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 namespace VacancyOverview.Api.Tests.Vacancies;
@@ -69,6 +70,20 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
         Assert.Equal("Builds and maintains the vacancy API.", body.GetProperty("description").GetString());
     }
 
+    [Theory]
+    [InlineData("""{"title":"Backend developer","isActive":false}""")]
+    [InlineData("""{"title":"Backend developer","description":null,"isActive":false}""")]
+    [InlineData("""{"title":"Backend developer","description":" \t\n ","isActive":false}""")]
+    public async Task A_vacancy_without_a_description_is_created_with_an_empty_description(string json)
+    {
+        var response = await _client.PostAsync("/vacancies", new StringContent(json, Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("description").GetString());
+        var stored = await _client.GetFromJsonAsync<JsonElement>(response.Headers.Location);
+        Assert.Equal("", stored.GetProperty("description").GetString());
+    }
+
     [Fact]
     public async Task Invalid_input_returns_400_listing_every_failed_field_by_api_name()
     {
@@ -80,12 +95,12 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
     }
 
     [Fact]
-    public async Task An_empty_body_is_rejected_by_the_domain_rules_for_every_field()
+    public async Task An_empty_body_is_rejected_by_the_domain_rules_for_every_required_field()
     {
         var response = await _client.PostAsJsonAsync("/vacancies", new { });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["description", "isActive", "title"], await ErrorKeysOf(response));
+        Assert.Equal(["isActive", "title"], await ErrorKeysOf(response));
     }
 
     [Theory]

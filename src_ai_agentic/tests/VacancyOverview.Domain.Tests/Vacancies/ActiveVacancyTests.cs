@@ -73,9 +73,9 @@ public sealed class ActiveVacancyTests
     public void An_active_vacancy_without_a_company_is_reported_together_with_the_other_failed_fields()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Valid.Vacancy(description: " ", companyId: null, isActive: true));
+            () => Valid.Vacancy(title: " ", companyId: null, isActive: true));
 
-        Assert.Equal(["description", "isActive"], exception.Errors.Keys.Order());
+        Assert.Equal(["isActive", "title"], exception.Errors.Keys.Order());
     }
 
     [Fact]

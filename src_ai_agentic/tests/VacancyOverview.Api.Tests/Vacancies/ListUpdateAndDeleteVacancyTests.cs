@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 namespace VacancyOverview.Api.Tests.Vacancies;
@@ -81,7 +82,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     {
         var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
 
-        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(title: new string('x', 201), description: "   "));
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(title: new string('x', 201), description: new string('x', 4001)));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -92,14 +93,28 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     }
 
     [Fact]
-    public async Task An_update_with_an_empty_body_is_rejected_for_every_field()
+    public async Task An_update_with_an_empty_body_is_rejected_for_every_required_field()
     {
         var id = await CreateVacancy("Backend developer");
 
         var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new { });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["description", "isActive", "title"], await ErrorKeysOf(response));
+        Assert.Equal(["isActive", "title"], await ErrorKeysOf(response));
+    }
+
+    [Theory]
+    [InlineData("""{"title":"Backend developer","isActive":false}""")]
+    [InlineData("""{"title":"Backend developer","description":null,"isActive":false}""")]
+    [InlineData("""{"title":"Backend developer","description":" \t\n ","isActive":false}""")]
+    public async Task Updating_a_vacancy_without_a_description_replaces_it_with_an_empty_description(string json)
+    {
+        var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
+
+        var response = await _client.PutAsync($"/vacancies/{id}", new StringContent(json, Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("", (await GetVacancy(id)).GetProperty("description").GetString());
     }
 
     [Fact]

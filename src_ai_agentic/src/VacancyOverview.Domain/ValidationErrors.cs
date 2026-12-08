@@ -25,6 +25,22 @@ internal sealed class ValidationErrors
         return trimmed;
     }
 
+    /// <summary>
+    /// Trims an optional text field: missing or blank becomes <c>""</c>. Records an error when it is
+    /// longer than <paramref name="maximumLength"/> after trimming.
+    /// </summary>
+    /// <returns>The trimmed value; meaningless when an error was recorded.</returns>
+    public string OptionalText(string? value, string field, int maximumLength)
+    {
+        var trimmed = value?.Trim() ?? string.Empty;
+        if (trimmed.Length > maximumLength)
+        {
+            Add(field, $"The {field} field must be at most {maximumLength} characters.");
+        }
+
+        return trimmed;
+    }
+
     /// <summary>Records an error when a required value is missing.</summary>
     /// <returns>The value; meaningless when an error was recorded.</returns>
     public T Required<T>(T? value, string field)

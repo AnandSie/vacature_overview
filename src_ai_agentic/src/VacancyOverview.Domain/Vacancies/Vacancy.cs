@@ -1,7 +1,7 @@
 namespace VacancyOverview.Domain.Vacancies;
 
 /// <summary>
-/// A job opening described by a title and a description. It may be linked to one Company,
+/// A job opening described by a title and an optional description. It may be linked to one Company,
 /// which it refers to by id only.
 /// </summary>
 public sealed class Vacancy
@@ -39,8 +39,8 @@ public sealed class Vacancy
 
     /// <summary>
     /// Creates a Vacancy with a new id, linked to <paramref name="companyId"/> or unlinked when it is
-    /// <c>null</c>. Every text field is trimmed and checked. <paramref name="isActive"/> is required,
-    /// and only a linked Vacancy can be active. All failures are reported together in one
+    /// <c>null</c>. Every text field is trimmed and checked; a missing or blank description is stored as
+    /// <c>""</c>. <paramref name="isActive"/> is required, and only a linked Vacancy can be active. All failures are reported together in one
     /// <see cref="DomainValidationException"/>. Whether the Company exists is not checked here.
     /// </summary>
     public static Vacancy Create(string? title, string? description, Guid? companyId, bool? isActive)
@@ -66,7 +66,7 @@ public sealed class Vacancy
     {
         var errors = new ValidationErrors();
         var validTitle = errors.RequiredText(title, "title", TitleMaximumLength);
-        var validDescription = errors.RequiredText(description, "description", DescriptionMaximumLength);
+        var validDescription = errors.OptionalText(description, "description", DescriptionMaximumLength);
         var validIsActive = errors.Required(isActive, IsActiveField);
         if (validIsActive && companyId is null)
         {

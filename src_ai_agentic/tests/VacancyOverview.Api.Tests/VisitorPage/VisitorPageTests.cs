@@ -38,6 +38,19 @@ public sealed class VisitorPageTests : IDisposable
     }
 
     [Fact]
+    public async Task An_active_vacancy_without_a_description_is_shown_with_its_title_only()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy("Backend developer", "", acme, isActive: true);
+
+        var page = await GetPage();
+
+        var vacancy = Assert.Single(page.QuerySelectorAll(".company .vacancy"));
+        Assert.Equal("Backend developer", TextOf(vacancy, ".vacancy-title"));
+        Assert.Null(vacancy.QuerySelector(".vacancy-description"));
+    }
+
+    [Fact]
     public async Task A_company_with_active_and_inactive_vacancies_shows_only_its_active_ones()
     {
         var acme = await CreateCompany("Acme");

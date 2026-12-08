@@ -33,16 +33,20 @@
             {
                 <article class="vacancy">
                     <h3 class="vacancy-title">@vacancy.Title</h3>
-                    @* Each line is HTML-encoded; only the line breaks become markup. *@
-                    @{ var lines = IndexModel.LinesOf(vacancy.Description); }
-                    <p class="vacancy-description">@for (var i = 0; i < lines.Count; i++)
+                    @* A Vacancy without a description shows its title only. *@
+                    @if (vacancy.Description.Length > 0)
                     {
-                        if (i > 0)
+                        @* Each line is HTML-encoded; only the line breaks become markup. *@
+                        var lines = IndexModel.LinesOf(vacancy.Description);
+                        <p class="vacancy-description">@for (var i = 0; i < lines.Count; i++)
                         {
-                            <br>
-                        }
-                        @lines[i]
-                    }</p>
+                            if (i > 0)
+                            {
+                                <br>
+                            }
+                            @lines[i]
+                        }</p>
+                    }
                 </article>
             }
         </section>

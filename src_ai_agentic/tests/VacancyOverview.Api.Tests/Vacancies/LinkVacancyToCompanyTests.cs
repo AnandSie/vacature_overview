@@ -45,13 +45,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
     {
         var acme = await CreateCompany("Acme");
 
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = "Backend developer",
-            description = "Builds the vacancy API.",
-            companyId = acme,
-            isActive = false,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(companyId: acme));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -79,13 +73,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
     [Fact]
     public async Task Creating_a_vacancy_linked_to_an_unknown_company_returns_400_on_company_id_and_creates_nothing()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = "Backend developer",
-            description = "Builds the vacancy API.",
-            companyId = Guid.NewGuid(),
-            isActive = false,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(companyId: Guid.NewGuid()));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -97,13 +85,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
     [Fact]
     public async Task An_unknown_company_is_reported_together_with_the_other_failed_fields()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = " ",
-            description = "Builds the vacancy API.",
-            companyId = Guid.NewGuid(),
-            isActive = false,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(title: " ", companyId: Guid.NewGuid()));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["companyId", "title"], await ErrorKeysOf(response));
@@ -169,13 +151,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
         var acme = await CreateCompany("Acme");
         var id = await CreateVacancy("Backend developer", acme);
 
-        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new
-        {
-            title = "Frontend developer",
-            description = "Builds the backoffice screens.",
-            companyId = Guid.NewGuid(),
-            isActive = false,
-        });
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(title: "Frontend developer", description: "Builds the backoffice screens.", companyId: Guid.NewGuid()));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["companyId"], await ErrorKeysOf(response));
@@ -240,13 +216,7 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
     }
 
     private Task<HttpResponseMessage> UpdateVacancy(Guid id, Guid? companyId) =>
-        _client.PutAsJsonAsync($"/vacancies/{id}", new
-        {
-            title = "Backend developer",
-            description = "Builds the vacancy API.",
-            companyId,
-            isActive = false,
-        });
+        _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(companyId: companyId));
 
     private static Guid? CompanyIdOf(JsonElement vacancy)
     {
@@ -268,27 +238,9 @@ public sealed class LinkVacancyToCompanyTests : IDisposable
         return body.GetProperty("errors").EnumerateObject().Select(error => error.Name).Order().ToArray();
     }
 
-    private async Task<Guid> CreateVacancy(string title, Guid? companyId)
-    {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title,
-            description = $"Works as {title}.",
-            companyId,
-            isActive = false,
-        });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateVacancy(string title, Guid? companyId) =>
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, description: $"Works as {title}.", companyId: companyId));
 
-    private async Task<Guid> CreateCompany(string name)
-    {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name,
-            address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-        });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateCompany(string name) =>
+        _client.PostCreatedAsync("/companies", Requests.Company(name: name));
 }

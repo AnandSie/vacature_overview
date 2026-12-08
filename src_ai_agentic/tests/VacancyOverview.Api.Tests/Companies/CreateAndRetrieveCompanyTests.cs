@@ -16,11 +16,7 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
 
     public void Dispose() => _factory.Dispose();
 
-    private static object ValidCompany() => new
-    {
-        name = "Acme",
-        address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-    };
+    private static object ValidCompany() => Requests.Company();
 
     [Fact]
     public async Task Creating_a_valid_company_returns_201_with_the_company_and_its_location()
@@ -74,11 +70,7 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
     [Fact]
     public async Task Creating_a_company_trims_every_field()
     {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name = "  Acme ",
-            address = new { street = " Coolsingel", houseNumber = "40 ", postalCode = " 3011 AD ", city = "\tRotterdam" },
-        });
+        var response = await _client.PostAsJsonAsync("/companies", Requests.Company(name: "  Acme ", street: " Coolsingel", houseNumber: "40 ", postalCode: " 3011 AD ", city: "\tRotterdam"));
 
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Acme", body.GetProperty("name").GetString());
@@ -92,11 +84,7 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
     [Fact]
     public async Task Invalid_input_returns_400_listing_every_failed_field_by_api_name()
     {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name = "   ",
-            address = new { street = "", houseNumber = new string('9', 11), postalCode = (string?)null, city = "Rotterdam" },
-        });
+        var response = await _client.PostAsJsonAsync("/companies", Requests.Company(name: "   ", street: "", houseNumber: new string('9', 11), postalCode: (string?)null));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -147,16 +135,14 @@ public sealed class CreateAndRetrieveCompanyTests : IDisposable
     }
 
     /// <summary>A valid Company, except that <paramref name="field"/> (an API field name) has <paramref name="value"/>.</summary>
-    private static object CompanyWith(string field, string value) => new
+    private static object CompanyWith(string field, string value) => field switch
     {
-        name = field == "name" ? value : "Acme",
-        address = new
-        {
-            street = field == "address.street" ? value : "Coolsingel",
-            houseNumber = field == "address.houseNumber" ? value : "40",
-            postalCode = field == "address.postalCode" ? value : "3011 AD",
-            city = field == "address.city" ? value : "Rotterdam",
-        },
+        "name" => Requests.Company(name: value),
+        "address.street" => Requests.Company(street: value),
+        "address.houseNumber" => Requests.Company(houseNumber: value),
+        "address.postalCode" => Requests.Company(postalCode: value),
+        "address.city" => Requests.Company(city: value),
+        _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
     };
 
     private static async Task<string[]> ErrorKeysOf(HttpResponseMessage response)

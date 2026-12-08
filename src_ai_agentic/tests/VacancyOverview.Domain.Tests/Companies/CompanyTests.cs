@@ -7,8 +7,8 @@ public sealed class CompanyTests
     [Fact]
     public void Creating_a_company_gives_it_a_new_id()
     {
-        var first = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
-        var second = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
+        var first = Valid.Company();
+        var second = Valid.Company();
 
         Assert.NotEqual(Guid.Empty, first.Id);
         Assert.NotEqual(first.Id, second.Id);
@@ -33,7 +33,7 @@ public sealed class CompanyTests
     public void A_blank_name_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Company.Create(blank, "Coolsingel", "40", "3011 AD", "Rotterdam"));
+            () => Valid.Company(name: blank));
 
         Assert.Equal(["name"], exception.Errors.Keys);
     }
@@ -43,7 +43,7 @@ public sealed class CompanyTests
     public void A_blank_street_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Company.Create("Acme", blank, "40", "3011 AD", "Rotterdam"));
+            () => Valid.Company(street: blank));
 
         Assert.Equal(["address.street"], exception.Errors.Keys);
     }
@@ -53,7 +53,7 @@ public sealed class CompanyTests
     public void A_blank_house_number_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Company.Create("Acme", "Coolsingel", blank, "3011 AD", "Rotterdam"));
+            () => Valid.Company(houseNumber: blank));
 
         Assert.Equal(["address.houseNumber"], exception.Errors.Keys);
     }
@@ -63,7 +63,7 @@ public sealed class CompanyTests
     public void A_blank_postal_code_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Company.Create("Acme", "Coolsingel", "40", blank, "Rotterdam"));
+            () => Valid.Company(postalCode: blank));
 
         Assert.Equal(["address.postalCode"], exception.Errors.Keys);
     }
@@ -73,17 +73,20 @@ public sealed class CompanyTests
     public void A_blank_city_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => Company.Create("Acme", "Coolsingel", "40", "3011 AD", blank));
+            () => Valid.Company(city: blank));
 
         Assert.Equal(["address.city"], exception.Errors.Keys);
     }
 
-    private static Company CreateWith(string field, string value) => Company.Create(
-        field == "name" ? value : "Acme",
-        field == "address.street" ? value : "Coolsingel",
-        field == "address.houseNumber" ? value : "40",
-        field == "address.postalCode" ? value : "3011 AD",
-        field == "address.city" ? value : "Rotterdam");
+    private static Company CreateWith(string field, string value) => field switch
+    {
+        "name" => Valid.Company(name: value),
+        "address.street" => Valid.Company(street: value),
+        "address.houseNumber" => Valid.Company(houseNumber: value),
+        "address.postalCode" => Valid.Company(postalCode: value),
+        "address.city" => Valid.Company(city: value),
+        _ => throw new ArgumentOutOfRangeException(nameof(field), field, null),
+    };
 
     [Theory]
     [InlineData("name", 200)]
@@ -128,7 +131,7 @@ public sealed class CompanyTests
     [Fact]
     public void Updating_a_company_replaces_its_name_and_address_and_keeps_its_id()
     {
-        var company = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
+        var company = Valid.Company();
         var id = company.Id;
 
         company.Update(" Acme Holding ", " Damrak ", " 1 ", " 1012 LG ", " Amsterdam ");
@@ -141,7 +144,7 @@ public sealed class CompanyTests
     [Fact]
     public void An_update_reports_every_failed_field_at_once()
     {
-        var company = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
+        var company = Valid.Company();
 
         var exception = Assert.Throws<DomainValidationException>(
             () => company.Update(" ", null, new string('x', 11), "", new string('x', 101)));
@@ -154,10 +157,10 @@ public sealed class CompanyTests
     [Fact]
     public void A_rejected_update_leaves_the_company_unchanged()
     {
-        var company = Company.Create("Acme", "Coolsingel", "40", "3011 AD", "Rotterdam");
+        var company = Valid.Company();
 
         Assert.Throws<DomainValidationException>(
-            () => company.Update("Acme Holding", "Damrak", "1", "1012 LG", " "));
+            () => company.UpdateWith(city: " "));
 
         Assert.Equal("Acme", company.Name);
         Assert.Equal(Address.Create("Coolsingel", "40", "3011 AD", "Rotterdam"), company.Address);

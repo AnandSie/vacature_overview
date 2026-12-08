@@ -74,14 +74,6 @@ public sealed class ListCompaniesTests : IDisposable
         Assert.Equal("Amsterdam", address.GetProperty("city").GetString());
     }
 
-    private async Task<Guid> CreateCompany(string name, string street, string houseNumber, string postalCode, string city)
-    {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name,
-            address = new { street, houseNumber, postalCode, city },
-        });
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateCompany(string name, string street, string houseNumber, string postalCode, string city) =>
+        _client.PostCreatedAsync("/companies", Requests.Company(name: name, street: street, houseNumber: houseNumber, postalCode: postalCode, city: city));
 }

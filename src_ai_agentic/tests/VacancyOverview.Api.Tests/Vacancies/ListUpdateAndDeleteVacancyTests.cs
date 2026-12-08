@@ -67,12 +67,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     {
         var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
 
-        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new
-        {
-            title = "  Frontend developer ",
-            description = "\tBuilds the backoffice screens.\n",
-            isActive = false,
-        });
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(title: "  Frontend developer ", description: "\tBuilds the backoffice screens.\n"));
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var vacancy = await GetVacancy(id);
@@ -86,12 +81,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     {
         var id = await CreateVacancy("Backend developer", "Builds the vacancy API.");
 
-        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", new
-        {
-            title = new string('x', 201),
-            description = "   ",
-            isActive = false,
-        });
+        var response = await _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(title: new string('x', 201), description: "   "));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -115,12 +105,7 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
     [Fact]
     public async Task Updating_an_unknown_vacancy_returns_404_problem_details()
     {
-        var response = await _client.PutAsJsonAsync($"/vacancies/{Guid.NewGuid()}", new
-        {
-            title = "Frontend developer",
-            description = "Builds the backoffice screens.",
-            isActive = false,
-        });
+        var response = await _client.PutAsJsonAsync($"/vacancies/{Guid.NewGuid()}", Requests.Vacancy(title: "Frontend developer", description: "Builds the backoffice screens."));
 
         await AssertNotFoundProblem(response);
     }
@@ -178,10 +163,6 @@ public sealed class ListUpdateAndDeleteVacancyTests : IDisposable
         return body.GetProperty("errors").EnumerateObject().Select(error => error.Name).Order().ToArray();
     }
 
-    private async Task<Guid> CreateVacancy(string title, string description)
-    {
-        var response = await _client.PostAsJsonAsync("/vacancies", new { title, description, isActive = false });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateVacancy(string title, string description) =>
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, description: description));
 }

@@ -205,13 +205,7 @@ public sealed class VisitorPageTests : IDisposable
         var vacancy = await CreateVacancy("Backend developer", "Builds the vacancy API.", acme, isActive: true);
         Assert.Equal(["Acme"], CompanyNamesOf(await GetPage()));
 
-        var response = await _client.PutAsJsonAsync($"/vacancies/{vacancy}", new
-        {
-            title = "Backend developer",
-            description = "Builds the vacancy API.",
-            companyId = acme,
-            isActive = false,
-        });
+        var response = await _client.PutAsJsonAsync($"/vacancies/{vacancy}", Requests.Vacancy(companyId: acme));
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         Assert.Empty(CompanyNamesOf(await GetPage()));
@@ -246,26 +240,14 @@ public sealed class VisitorPageTests : IDisposable
     private static string? TextOf(IElement element, string selector) =>
         element.QuerySelector(selector)?.TextContent.Trim();
 
-    private async Task<Guid> CreateVacancy(string title, string description, Guid? companyId, bool isActive)
-    {
-        var response = await _client.PostAsJsonAsync("/vacancies", new { title, description, companyId, isActive });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateVacancy(string title, string description, Guid? companyId, bool isActive) =>
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, description: description, companyId: companyId, isActive: isActive));
 
-    private async Task<Guid> CreateCompany(
+    private Task<Guid> CreateCompany(
         string name,
         string street = "Coolsingel",
         string houseNumber = "40",
         string postalCode = "3011 AD",
-        string city = "Rotterdam")
-    {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name,
-            address = new { street, houseNumber, postalCode, city },
-        });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+        string city = "Rotterdam") =>
+        _client.PostCreatedAsync("/companies", Requests.Company(name: name, street: street, houseNumber: houseNumber, postalCode: postalCode, city: city));
 }

@@ -96,6 +96,33 @@ public sealed class VacancyFormTests : IDisposable
     }
 
     [Fact]
+    public async Task A_submitted_title_and_description_are_stored_trimmed()
+    {
+        var acme = await CreateCompany("Acme");
+
+        await _client.PostFormAsync(
+            FormPath, Forms.Vacancy(acme, title: "  Backend developer ", description: "\tBuilds the vacancy API.\n"));
+
+        var vacancy = Assert.Single(await ListVacancies());
+        Assert.Equal("Backend developer", vacancy.GetProperty("title").GetString());
+        Assert.Equal("Builds the vacancy API.", vacancy.GetProperty("description").GetString());
+    }
+
+    [Fact]
+    public async Task A_title_and_description_at_their_maximum_length_are_accepted()
+    {
+        var acme = await CreateCompany("Acme");
+        var title = new string('t', 200);
+        var description = new string('d', 4000);
+
+        await _client.PostFormAsync(FormPath, Forms.Vacancy(acme, title: title, description: description));
+
+        var vacancy = Assert.Single(await ListVacancies());
+        Assert.Equal(title, vacancy.GetProperty("title").GetString());
+        Assert.Equal(description, vacancy.GetProperty("description").GetString());
+    }
+
+    [Fact]
     public async Task A_submitted_vacancy_does_not_appear_on_the_visitor_page()
     {
         var acme = await CreateCompany("Acme");

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vacature-overzicht</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Vacature-overzicht</h1>
+  </header>
+  <main>
+    <section aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Bedrijven met openstaande vacatures</h2>
+      <p id="overview-status" role="status"></p>
+      <ul id="overview" class="companies"></ul>
+    </section>
+
+    <section aria-labelledby="create-heading">
+      <h2 id="create-heading">Vacature aanmaken</h2>
+      <form id="create-vacancy" novalidate>
+        <label for="company">Bedrijf</label>
+        <select id="company" name="company" required>
+          <option value="">Kies een bedrijf…</option>
+        </select>
+
+        <label for="title">Titel <span aria-hidden="true">*</span></label>
+        <input id="title" name="title" type="text" maxlength="200" required>
+
+        <label for="description">Omschrijving</label>
+        <textarea id="description" name="description" rows="4" maxlength="4000"></textarea>
+
+        <button type="submit">Vacature opslaan</button>
+        <p id="form-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

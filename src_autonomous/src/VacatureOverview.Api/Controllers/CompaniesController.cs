@@ -1,0 +1,94 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VacatureOverview.Api.Contracts;
+using VacatureOverview.Api.Data;
+using VacatureOverview.Api.Domain;
+
+namespace VacatureOverview.Api.Controllers;
+
+[ApiController]
+[Route("api/companies")]
+public class CompaniesController(VacatureDbContext db) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IReadOnlyList<CompanyResponse>> GetAll(CancellationToken ct) =>
+        await db.Companies.AsNoTracking()
+            .OrderBy(c => c.Name)
+            .Select(c => new CompanyResponse(c.Id, c.Name, c.Address))
+            .ToListAsync(ct);
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<CompanyResponse>> Get(int id, CancellationToken ct)
+    {
+        var company = await db.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct);
+        return company is null ? NotFound() : CompanyResponse.From(company);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<CompanyResponse>> Create(CompanyRequest request, CancellationToken ct)
+    {
+        var company = new Company { Name = request.Name.Trim(), Address = request.Address.Trim() };
+        db.Companies.Add(company);
+        await db.SaveChangesAsync(ct);
+        return CreatedAtAction(nameof(Get), new { id = company.Id }, CompanyResponse.From(company));
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<CompanyResponse>> Update(int id, CompanyRequest request, CancellationToken ct)
+    {
+        var company = await db.Companies.FindAsync([id], ct);
+        if (company is null)
+        {
+            return NotFound();
+        }
+
+        company.Name = request.Name.Trim();
+        company.Address = request.Address.Trim();
+        await db.SaveChangesAsync(ct);
+        return CompanyResponse.From(company);
+    }
+
+    /// <summary>Deletes the company together with all of its vacancies.</summary>
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var deleted = await db.Companies.Where(c => c.Id == id).ExecuteDeleteAsync(ct);
+        return deleted == 0 ? NotFound() : NoContent();
+    }
+
+    [HttpGet("{id:int}/vacancies")]
+    public async Task<ActionResult<IReadOnlyList<VacancyResponse>>> GetVacancies(int id, CancellationToken ct)
+    {
+        if (!await db.Companies.AnyAsync(c => c.Id == id, ct))
+        {
+            return NotFound();
+        }
+
+        return await db.Vacancies.AsNoTracking()
+            .Where(v => v.CompanyId == id)
+            .OrderBy(v => v.Title)
+            .Select(v => new VacancyResponse(v.Id, v.Title, v.Description, v.IsActive, v.CompanyId))
+            .ToListAsync(ct);
+    }
+
+    /// <summary>Creates an active vacancy for the company; only the title is required (User Story 3).</summary>
+    [HttpPost("{id:int}/vacancies")]
+    public async Task<ActionResult<VacancyResponse>> CreateVacancy(int id, CompanyVacancyRequest request, CancellationToken ct)
+    {
+        if (!await db.Companies.AnyAsync(c => c.Id == id, ct))
+        {
+            return NotFound();
+        }
+
+        var vacancy = new Vacancy
+        {
+            Title = request.Title.Trim(),
+            Description = Text.NormalizeOptional(request.Description),
+            IsActive = true,
+            CompanyId = id,
+        };
+        db.Vacancies.Add(vacancy);
+        await db.SaveChangesAsync(ct);
+        return CreatedAtAction(nameof(VacanciesController.Get), "Vacancies", new { id = vacancy.Id }, VacancyResponse.From(vacancy));
+    }
+}

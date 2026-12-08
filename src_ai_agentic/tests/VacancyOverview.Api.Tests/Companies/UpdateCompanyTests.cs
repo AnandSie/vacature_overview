@@ -21,11 +21,7 @@ public sealed class UpdateCompanyTests : IDisposable
     {
         var id = await CreateCompany();
 
-        var response = await _client.PutAsJsonAsync($"/companies/{id}", new
-        {
-            name = " Acme Holding ",
-            address = new { street = "Damrak", houseNumber = "1", postalCode = "1012 LG", city = "Amsterdam " },
-        });
+        var response = await _client.PutAsJsonAsync($"/companies/{id}", Requests.Company(name: " Acme Holding ", street: "Damrak", houseNumber: "1", postalCode: "1012 LG", city: "Amsterdam "));
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var body = await _client.GetFromJsonAsync<JsonElement>($"/companies/{id}");
@@ -43,11 +39,7 @@ public sealed class UpdateCompanyTests : IDisposable
     {
         var id = await CreateCompany();
 
-        var response = await _client.PutAsJsonAsync($"/companies/{id}", new
-        {
-            name = new string('x', 201),
-            address = new { street = " ", houseNumber = "40", postalCode = (string?)null, city = new string('x', 101) },
-        });
+        var response = await _client.PutAsJsonAsync($"/companies/{id}", Requests.Company(name: new string('x', 201), street: " ", postalCode: (string?)null, city: new string('x', 101)));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -72,13 +64,11 @@ public sealed class UpdateCompanyTests : IDisposable
     [Fact]
     public async Task A_rejected_update_leaves_the_stored_company_unchanged()
     {
-        var id = await CreateCompany();
+        var id = await _client.PostCreatedAsync(
+            "/companies",
+            Requests.Company(name: "Acme", street: "Coolsingel", houseNumber: "40", postalCode: "3011 AD", city: "Rotterdam"));
 
-        await _client.PutAsJsonAsync($"/companies/{id}", new
-        {
-            name = "Acme Holding",
-            address = new { street = "Damrak", houseNumber = "1", postalCode = "1012 LG", city = "" },
-        });
+        await _client.PutAsJsonAsync($"/companies/{id}", Requests.Company(name: "Acme Holding", street: "Damrak", houseNumber: "1", postalCode: "1012 LG", city: ""));
 
         var body = await _client.GetFromJsonAsync<JsonElement>($"/companies/{id}");
         Assert.Equal("Acme", body.GetProperty("name").GetString());
@@ -92,11 +82,7 @@ public sealed class UpdateCompanyTests : IDisposable
     [Fact]
     public async Task Updating_an_unknown_company_returns_404_problem_details()
     {
-        var response = await _client.PutAsJsonAsync($"/companies/{Guid.NewGuid()}", new
-        {
-            name = "Acme",
-            address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-        });
+        var response = await _client.PutAsJsonAsync($"/companies/{Guid.NewGuid()}", Requests.Company());
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -111,14 +97,6 @@ public sealed class UpdateCompanyTests : IDisposable
         return body.GetProperty("errors").EnumerateObject().Select(error => error.Name).Order().ToArray();
     }
 
-    private async Task<Guid> CreateCompany()
-    {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name = "Acme",
-            address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-        });
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateCompany() =>
+        _client.PostCreatedAsync("/companies", Requests.Company());
 }

@@ -16,12 +16,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
 
     public void Dispose() => _factory.Dispose();
 
-    private static object ValidVacancy() => new
-    {
-        title = "Backend developer",
-        description = "Builds and maintains the vacancy API.",
-        isActive = false,
-    };
+    private static object ValidVacancy() => Requests.Vacancy(title: "Backend developer", description: "Builds and maintains the vacancy API.");
 
     [Fact]
     public async Task Creating_a_valid_vacancy_returns_201_with_the_vacancy_and_its_location()
@@ -67,12 +62,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
     [Fact]
     public async Task Creating_a_vacancy_trims_every_field()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = "  Backend developer ",
-            description = "\tBuilds and maintains the vacancy API.\n",
-            isActive = false,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(title: "  Backend developer ", description: "\tBuilds and maintains the vacancy API.\n"));
 
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Backend developer", body.GetProperty("title").GetString());
@@ -82,12 +72,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
     [Fact]
     public async Task Invalid_input_returns_400_listing_every_failed_field_by_api_name()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = "   ",
-            description = new string('x', 4001),
-            isActive = false,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(title: "   ", description: new string('x', 4001)));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -109,12 +94,7 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
     [InlineData(1, 4000)]
     public async Task Fields_at_their_maximum_length_after_trimming_are_accepted(int titleLength, int descriptionLength)
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = $"  {new string('t', titleLength)}  ",
-            description = $"  {new string('d', descriptionLength)}  ",
-            isActive = false,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(title: $"  {new string('t', titleLength)}  ", description: $"  {new string('d', descriptionLength)}  "));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -128,12 +108,9 @@ public sealed class CreateAndRetrieveVacancyTests : IDisposable
     public async Task A_field_one_over_its_maximum_length_is_rejected(string field, int length)
     {
         var tooLong = new string('x', length);
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = field == "title" ? tooLong : "Backend developer",
-            description = field == "description" ? tooLong : "Builds and maintains the vacancy API.",
-            isActive = false,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", field == "title"
+            ? Requests.Vacancy(title: tooLong)
+            : Requests.Vacancy(description: tooLong));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal([field], await ErrorKeysOf(response));

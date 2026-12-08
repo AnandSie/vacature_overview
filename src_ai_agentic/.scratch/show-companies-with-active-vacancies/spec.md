@@ -136,3 +136,13 @@ A Backoffice Employee marks each Vacancy active or inactive through the existing
 ## Comments
 
 Resolved on branch `show-companies-with-active-vacancies` by `/implement-spec`: 01 `d7be6ce`..`7568c0d`, 02 `44a9273`..`420b76e`, 03 `9338cf6`..`26f0a39`; code-review fixes `1bba1aa`..`b035e8f` (one home for the Active Vacancy predicate and for case-insensitive ordering, Visitor read model reuses AddressResponse, line splitting moved to the page model, lone `\r` test).
+
+## Review decisions
+
+- `ListCompaniesWithActiveVacanciesHandler` only forwards to the reader: pass-through handlers are accepted by ADR 0002 and 0004.
+- `ValidationErrors.Add` is public so `Vacancy` can add its cross-field rule; revisit only if more such rules appear.
+- Case-insensitive ordering uses SQLite `NOCASE`, which folds ASCII letters only: the same as the Story 1 lists.
+- A non-boolean `isActive` fails while the JSON is read, so it is not reported together with other field errors: the same as a malformed `companyId` in Story 1.
+- The Visitor read model reuses `AddressResponse`: chosen in the round 1 review to avoid a third copy of the Address fields.
+- The four Vacancy fields travel as separate parameters through `Create`, `Update` and `Validate`: the domain does not depend on Application DTOs.
+- The Visitor page sends no security headers and has no paging: outside the spec.

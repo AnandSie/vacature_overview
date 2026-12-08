@@ -30,9 +30,9 @@ public sealed class ListCompaniesTests : IDisposable
     [Fact]
     public async Task Listing_returns_every_company_ordered_by_name()
     {
-        await CreateCompany("Zeta", "Coolsingel", "40", "3011 AD", "Rotterdam");
-        await CreateCompany("Acme", "Damrak", "1", "1012 LG", "Amsterdam");
-        await CreateCompany("Mango", "Neude", "11", "3512 AE", "Utrecht");
+        await CreateCompany("Zeta");
+        await CreateCompany("Acme");
+        await CreateCompany("Mango");
 
         var response = await _client.GetAsync("/companies");
 
@@ -46,9 +46,9 @@ public sealed class ListCompaniesTests : IDisposable
     [Fact]
     public async Task Listing_orders_companies_by_name_ignoring_case()
     {
-        await CreateCompany("Zeta", "Coolsingel", "40", "3011 AD", "Rotterdam");
-        await CreateCompany("acme", "Damrak", "1", "1012 LG", "Amsterdam");
-        await CreateCompany("Mango", "Neude", "11", "3512 AE", "Utrecht");
+        await CreateCompany("Zeta");
+        await CreateCompany("acme");
+        await CreateCompany("Mango");
 
         var body = await _client.GetFromJsonAsync<JsonElement>("/companies");
 
@@ -74,14 +74,9 @@ public sealed class ListCompaniesTests : IDisposable
         Assert.Equal("Amsterdam", address.GetProperty("city").GetString());
     }
 
-    private async Task<Guid> CreateCompany(string name, string street, string houseNumber, string postalCode, string city)
-    {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name,
-            address = new { street, houseNumber, postalCode, city },
-        });
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateCompany(string name) =>
+        _client.PostCreatedAsync("/companies", Requests.Company(name: name));
+
+    private Task<Guid> CreateCompany(string name, string street, string houseNumber, string postalCode, string city) =>
+        _client.PostCreatedAsync("/companies", Requests.Company(name: name, street: street, houseNumber: houseNumber, postalCode: postalCode, city: city));
 }

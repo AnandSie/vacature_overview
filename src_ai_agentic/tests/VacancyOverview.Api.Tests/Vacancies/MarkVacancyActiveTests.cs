@@ -23,13 +23,7 @@ public sealed class MarkVacancyActiveTests : IDisposable
     {
         var acme = await CreateCompany("Acme");
 
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = "Backend developer",
-            description = "Builds the vacancy API.",
-            companyId = acme,
-            isActive,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(companyId: acme, isActive: isActive));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -104,13 +98,7 @@ public sealed class MarkVacancyActiveTests : IDisposable
     [Fact]
     public async Task Creating_an_active_vacancy_without_a_company_returns_400_on_is_active_and_creates_nothing()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = "Backend developer",
-            description = "Builds the vacancy API.",
-            companyId = (Guid?)null,
-            isActive = true,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(companyId: null, isActive: true));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var errors = await ErrorsOf(response);
@@ -122,12 +110,7 @@ public sealed class MarkVacancyActiveTests : IDisposable
     [Fact]
     public async Task An_active_vacancy_without_a_company_is_reported_together_with_the_other_failed_fields()
     {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title = new string('x', 201),
-            description = "Builds the vacancy API.",
-            isActive = true,
-        });
+        var response = await _client.PostAsJsonAsync("/vacancies", Requests.Vacancy(title: new string('x', 201), companyId: null, isActive: true));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(["isActive", "title"], await ErrorKeysOf(response));
@@ -200,26 +183,10 @@ public sealed class MarkVacancyActiveTests : IDisposable
     }
 
     private Task<HttpResponseMessage> UpdateVacancy(Guid id, Guid? companyId, bool isActive) =>
-        _client.PutAsJsonAsync($"/vacancies/{id}", new
-        {
-            title = "Backend developer",
-            description = "Builds the vacancy API.",
-            companyId,
-            isActive,
-        });
+        _client.PutAsJsonAsync($"/vacancies/{id}", Requests.Vacancy(companyId: companyId, isActive: isActive));
 
-    private async Task<Guid> CreateVacancy(string title, Guid? companyId, bool isActive)
-    {
-        var response = await _client.PostAsJsonAsync("/vacancies", new
-        {
-            title,
-            description = $"Works as {title}.",
-            companyId,
-            isActive,
-        });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateVacancy(string title, Guid? companyId, bool isActive) =>
+        _client.PostCreatedAsync("/vacancies", Requests.Vacancy(title: title, companyId: companyId, isActive: isActive));
 
     private static async Task<string[]> ErrorKeysOf(HttpResponseMessage response) =>
         (await ErrorsOf(response)).Keys.Order().ToArray();
@@ -243,14 +210,6 @@ public sealed class MarkVacancyActiveTests : IDisposable
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    private async Task<Guid> CreateCompany(string name)
-    {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name,
-            address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-        });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateCompany(string name) =>
+        _client.PostCreatedAsync("/companies", Requests.Company(name: name));
 }

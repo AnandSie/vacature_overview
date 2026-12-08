@@ -26,11 +26,7 @@ public sealed class PersistenceTests : IDisposable
 
         using (var firstRun = new ApiFactory(connectionString))
         {
-            var created = await firstRun.CreateClient().PostAsJsonAsync("/companies", new
-            {
-                name = "Acme",
-                address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-            });
+            var created = await firstRun.CreateClient().PostAsJsonAsync("/companies", Requests.Company());
             Assert.Equal(HttpStatusCode.Created, created.StatusCode);
             location = created.Headers.Location!;
         }

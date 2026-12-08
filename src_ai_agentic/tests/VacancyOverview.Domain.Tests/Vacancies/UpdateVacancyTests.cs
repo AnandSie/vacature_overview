@@ -4,7 +4,7 @@ namespace VacancyOverview.Domain.Tests.Vacancies;
 
 public sealed class UpdateVacancyTests
 {
-    private static Vacancy ExistingVacancy() => Vacancy.Create("Backend developer", "Builds the API.", companyId: null, isActive: false);
+    private static Vacancy ExistingVacancy() => Valid.Vacancy();
 
     [Fact]
     public void Updating_a_vacancy_replaces_its_title_and_description_and_keeps_its_id()
@@ -12,7 +12,7 @@ public sealed class UpdateVacancyTests
         var vacancy = ExistingVacancy();
         var id = vacancy.Id;
 
-        vacancy.Update("Frontend developer", "Builds the user interface.", companyId: null, isActive: false);
+        vacancy.UpdateWith(title: "Frontend developer", description: "Builds the user interface.");
 
         Assert.Equal(id, vacancy.Id);
         Assert.Equal("Frontend developer", vacancy.Title);
@@ -24,7 +24,7 @@ public sealed class UpdateVacancyTests
     {
         var vacancy = ExistingVacancy();
 
-        vacancy.Update("  Frontend developer ", "\tBuilds the user interface.\n", companyId: null, isActive: false);
+        vacancy.UpdateWith(title: "  Frontend developer ", description: "\tBuilds the user interface.\n");
 
         Assert.Equal("Frontend developer", vacancy.Title);
         Assert.Equal("Builds the user interface.", vacancy.Description);
@@ -37,7 +37,7 @@ public sealed class UpdateVacancyTests
     public void A_blank_title_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => ExistingVacancy().Update(blank, "Builds the user interface.", companyId: null, isActive: false));
+            () => ExistingVacancy().UpdateWith(title: blank));
 
         Assert.Equal(["title"], exception.Errors.Keys);
     }
@@ -47,7 +47,7 @@ public sealed class UpdateVacancyTests
     public void A_blank_description_is_rejected(string? blank)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => ExistingVacancy().Update("Frontend developer", blank, companyId: null, isActive: false));
+            () => ExistingVacancy().UpdateWith(description: blank));
 
         Assert.Equal(["description"], exception.Errors.Keys);
     }
@@ -60,9 +60,7 @@ public sealed class UpdateVacancyTests
         var vacancy = ExistingVacancy();
         var value = $"  {new string('x', maximum)}  ";
 
-        vacancy.Update(
-            field == "title" ? value : "Frontend developer",
-            field == "description" ? value : "Builds the user interface.", companyId: null, isActive: false);
+        UpdateField(vacancy, field, value);
 
         Assert.Equal(maximum, field == "title" ? vacancy.Title.Length : vacancy.Description.Length);
     }
@@ -74,18 +72,28 @@ public sealed class UpdateVacancyTests
     {
         var tooLong = new string('x', length);
 
-        var exception = Assert.Throws<DomainValidationException>(() => ExistingVacancy().Update(
-            field == "title" ? tooLong : "Frontend developer",
-            field == "description" ? tooLong : "Builds the user interface.", companyId: null, isActive: false));
+        var exception = Assert.Throws<DomainValidationException>(() => UpdateField(ExistingVacancy(), field, tooLong));
 
         Assert.Equal([field], exception.Errors.Keys);
+    }
+
+    private static void UpdateField(Vacancy vacancy, string field, string value)
+    {
+        if (field == "title")
+        {
+            vacancy.UpdateWith(title: value);
+        }
+        else
+        {
+            vacancy.UpdateWith(description: value);
+        }
     }
 
     [Fact]
     public void Every_failed_field_is_reported_together()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => ExistingVacancy().Update(" ", new string('x', 4001), companyId: null, isActive: false));
+            () => ExistingVacancy().UpdateWith(title: " ", description: new string('x', 4001)));
 
         Assert.Equal(["description", "title"], exception.Errors.Keys.Order());
     }
@@ -93,9 +101,9 @@ public sealed class UpdateVacancyTests
     [Fact]
     public void A_rejected_update_leaves_the_vacancy_unchanged()
     {
-        var vacancy = ExistingVacancy();
+        var vacancy = Valid.Vacancy(title: "Backend developer", description: "Builds the API.");
 
-        Assert.Throws<DomainValidationException>(() => vacancy.Update("Frontend developer", " ", companyId: null, isActive: false));
+        Assert.Throws<DomainValidationException>(() => vacancy.UpdateWith(title: "Frontend developer", description: " "));
 
         Assert.Equal("Backend developer", vacancy.Title);
         Assert.Equal("Builds the API.", vacancy.Description);

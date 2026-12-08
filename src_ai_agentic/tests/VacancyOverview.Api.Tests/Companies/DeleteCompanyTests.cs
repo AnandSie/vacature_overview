@@ -50,14 +50,6 @@ public sealed class DeleteCompanyTests : IDisposable
         Assert.Equal(404, body.GetProperty("status").GetInt32());
     }
 
-    private async Task<Guid> CreateCompany(string name)
-    {
-        var response = await _client.PostAsJsonAsync("/companies", new
-        {
-            name,
-            address = new { street = "Coolsingel", houseNumber = "40", postalCode = "3011 AD", city = "Rotterdam" },
-        });
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-    }
+    private Task<Guid> CreateCompany(string name) =>
+        _client.PostCreatedAsync("/companies", Requests.Company(name: name));
 }

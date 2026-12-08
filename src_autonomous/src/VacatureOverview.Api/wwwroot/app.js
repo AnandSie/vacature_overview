@@ -108,7 +108,9 @@ form.addEventListener("submit", async event => {
   if (!companySelect.value) {
     // The list may be empty because loading failed: try again before asking.
     const loaded = companySelect.options.length > 1 || await loadCompanies();
-    if (loaded) formStatus.textContent = "Kies een bedrijf.";
+    if (loaded) {
+      formStatus.textContent = companySelect.options.length > 1 ? "Kies een bedrijf." : "Er zijn nog geen bedrijven.";
+    }
     companySelect.focus();
     return;
   }

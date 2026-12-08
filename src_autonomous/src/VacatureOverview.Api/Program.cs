@@ -7,9 +7,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new TrimmingStringConverter()));
 builder.Services.AddProblemDetails();
-builder.Services.AddDbContext<VacatureDbContext>(options =>
-    options.UseSqlite(SqliteDatabase.ResolveConnectionString(
-        builder.Configuration.GetConnectionString("Vacatures"), builder.Environment.ContentRootPath)));
+// Resolved once, at startup, so a missing connection string fails fast.
+var connectionString = SqliteDatabase.ResolveConnectionString(
+    builder.Configuration.GetConnectionString("Vacatures"), builder.Environment.ContentRootPath);
+builder.Services.AddDbContext<VacatureDbContext>(options => options.UseSqlite(connectionString));
 
 var app = builder.Build();
 

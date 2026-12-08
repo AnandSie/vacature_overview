@@ -70,16 +70,18 @@ public class CompaniesController(VacatureDbContext db) : ControllerBase
     [HttpGet("{id:int}/vacancies")]
     public async Task<ActionResult<IReadOnlyList<VacancyResponse>>> GetVacancies(int id, CancellationToken ct)
     {
-        if (!await db.Companies.AnyAsync(c => c.Id == id, ct))
-        {
-            return NotFound();
-        }
+        // One query, so a concurrent delete can't turn a 404 into an empty 200.
+        var company = await db.Companies.AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new
+            {
+                Vacancies = c.Vacancies
+                    .Select(v => new VacancyResponse(v.Id, v.Title, v.Description, v.IsActive, v.CompanyId))
+                    .ToList(),
+            })
+            .FirstOrDefaultAsync(ct);
 
-        return (await db.Vacancies.AsNoTracking()
-            .Where(v => v.CompanyId == id)
-            .Select(v => new VacancyResponse(v.Id, v.Title, v.Description, v.IsActive, v.CompanyId))
-            .ToListAsync(ct))
-            .SortedByTitle();
+        return company is null ? NotFound() : company.Vacancies.SortedByTitle();
     }
 
     /// <summary>Creates an active vacancy for the company; only the title is required (User Story 3).</summary>

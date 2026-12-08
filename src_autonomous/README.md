@@ -50,7 +50,8 @@ integration tests (each test gets its own in-memory SQLite database, migrated li
 
 Errors use RFC 9457 problem details. All incoming text is trimmed before validation, so length limits
 apply to what is stored; a blank description is stored as `null`. Lists sort names and titles
-alphabetically by Dutch rules, ignoring case, so "Éclair" sorts with E. A company or vacancy deleted
+alphabetically by Dutch rules, ignoring case, so "Éclair" sorts with E. This needs ICU; under invariant
+globalization (some slim container images) sorting falls back to ordinal, case-insensitive. A company or vacancy deleted
 by another request while a create or update runs gives 404 (or 400 for an unknown `companyId`), never 500.
 
 ## Decisions

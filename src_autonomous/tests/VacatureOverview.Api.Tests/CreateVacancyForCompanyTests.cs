@@ -52,4 +52,26 @@ public class CreateVacancyForCompanyTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Blank_description_is_stored_as_null()
+    {
+        var company = await CreateCompany();
+
+        var response = await Client.PostAsJsonAsync($"/api/companies/{company.Id}/vacancies", new { title = "Developer", description = "  " });
+
+        var created = await response.Content.ReadFromJsonAsync<VacancyResponse>();
+        Assert.Null(created!.Description);
+    }
+
+    [Fact]
+    public async Task Description_that_is_too_long_is_rejected()
+    {
+        var company = await CreateCompany();
+
+        var response = await Client.PostAsJsonAsync($"/api/companies/{company.Id}/vacancies",
+            new { title = "Developer", description = new string('a', 4001) });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }

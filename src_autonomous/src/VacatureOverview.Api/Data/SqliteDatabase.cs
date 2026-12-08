@@ -5,8 +5,8 @@ namespace VacatureOverview.Api.Data;
 internal static class SqliteDatabase
 {
     /// <summary>
-    /// Resolves a relative database file against the content root, so the same database is used
-    /// whichever directory the app is started from. In-memory databases, <c>|DataDirectory|</c> and
+    /// Resolves a relative database file against the content root (the project folder under
+    /// <c>dotnet run</c>, otherwise the working directory or <c>--contentRoot</c>). In-memory databases, <c>|DataDirectory|</c> and
     /// <c>file:</c> URIs are left alone.
     /// </summary>
     public static string ResolveConnectionString(string? connectionString, string contentRoot)

@@ -16,8 +16,8 @@ Authentication and authorisation are out of scope.
 dotnet run --project src/VacatureOverview.Api
 ```
 
-Then open `http://localhost:5112/`. The SQLite file `vacatures.db` is created in the project folder
-(a relative path is resolved against the content root) and migrated on startup
+Then open `http://localhost:5112/`. The SQLite file `vacatures.db` is created in the content root (the
+project folder under `dotnet run`) and migrated on startup
 (set `Database:MigrateOnStartup` to `false` to turn that off). Override the location with the
 `ConnectionStrings__Vacatures` environment variable.
 

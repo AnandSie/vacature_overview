@@ -214,8 +214,140 @@ public sealed class VacancyFormTests : IDisposable
         Assert.Empty(page.QuerySelectorAll("script"));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task A_submit_without_a_title_shows_a_message_at_the_title(string title)
+    {
+        var acme = await CreateCompany("Acme");
+
+        var page = await SubmitRejected(Forms.Vacancy(acme, title: title));
+
+        Assert.Equal(["The title field is required."], ErrorsAt(page, "title"));
+    }
+
+    [Fact]
+    public async Task A_title_over_200_characters_shows_a_message_at_the_title()
+    {
+        var acme = await CreateCompany("Acme");
+
+        var page = await SubmitRejected(Forms.Vacancy(acme, title: new string('t', 201)));
+
+        Assert.Equal(["The title field must be at most 200 characters."], ErrorsAt(page, "title"));
+    }
+
+    [Fact]
+    public async Task A_description_over_4000_characters_shows_a_message_at_the_description()
+    {
+        var acme = await CreateCompany("Acme");
+
+        var page = await SubmitRejected(Forms.Vacancy(acme, description: new string('d', 4001)));
+
+        Assert.Equal(["The description field must be at most 4000 characters."], ErrorsAt(page, "description"));
+    }
+
+    [Fact]
+    public async Task A_submit_without_a_company_shows_a_message_at_the_company()
+    {
+        await CreateCompany("Acme");
+
+        var page = await SubmitRejected(Forms.Vacancy(companyId: null));
+
+        Assert.Equal(["The companyId field is required."], ErrorsAt(page, "companyId"));
+    }
+
+    [Fact]
+    public async Task A_company_deleted_after_the_form_was_loaded_shows_a_message_at_the_company()
+    {
+        await CreateCompany("Acme");
+        var deleted = await CreateCompany("Gone");
+        (await _client.DeleteAsync($"/companies/{deleted}")).EnsureSuccessStatusCode();
+
+        var page = await SubmitRejected(Forms.Vacancy(deleted));
+
+        Assert.Equal(["No Company exists with the given companyId."], ErrorsAt(page, "companyId"));
+    }
+
+    [Fact]
+    public async Task Every_invalid_field_is_reported_in_one_response()
+    {
+        await CreateCompany("Acme");
+
+        var page = await SubmitRejected(
+            Forms.Vacancy(companyId: null, title: "", description: new string('d', 4001)));
+
+        Assert.Equal(["The title field is required."], ErrorsAt(page, "title"));
+        Assert.Equal(["The description field must be at most 4000 characters."], ErrorsAt(page, "description"));
+        Assert.Equal(["The companyId field is required."], ErrorsAt(page, "companyId"));
+    }
+
+    [Fact]
+    public async Task A_rejected_form_keeps_the_entered_title_description_and_company()
+    {
+        await CreateCompany("Acme");
+        var mango = await CreateCompany("Mango");
+
+        var page = await SubmitRejected(
+            Forms.Vacancy(mango, title: new string('t', 201), description: "Line one\nLine two"));
+
+        var form = page.QuerySelector(".vacancy-form")!;
+        Assert.Equal(new string('t', 201), form.QuerySelector("input[name=title]")?.GetAttribute("value"));
+        Assert.Equal("Line one\nLine two", form.QuerySelector("textarea[name=description]")?.TextContent);
+        var chosen = Assert.Single(form.QuerySelectorAll("select[name=companyId] option[selected]"));
+        Assert.Equal(mango.ToString(), chosen.GetAttribute("value"));
+        Assert.Equal(["Acme", "Mango"], CompanyOptionsOf(page).Select(option => option.TextContent.Trim()));
+    }
+
+    [Fact]
+    public async Task A_rejected_submit_creates_nothing()
+    {
+        await CreateCompany("Acme");
+
+        await SubmitRejected(Forms.Vacancy(companyId: null, title: "Backend developer"));
+
+        Assert.Empty(await ListVacancies());
+    }
+
+    [Fact]
+    public async Task A_rejected_form_shows_the_entered_values_as_text_not_markup()
+    {
+        await CreateCompany("Acme");
+
+        var page = await SubmitRejected(
+            Forms.Vacancy(companyId: null, title: "\"><b>Bold</b>", description: "</textarea><i>Italic</i>"));
+
+        var form = page.QuerySelector(".vacancy-form")!;
+        Assert.Equal("\"><b>Bold</b>", form.QuerySelector("input[name=title]")?.GetAttribute("value"));
+        Assert.Equal("</textarea><i>Italic</i>", form.QuerySelector("textarea[name=description]")?.TextContent);
+        Assert.Empty(page.QuerySelectorAll("b, i"));
+    }
+
+    /// <summary>Submits <paramref name="fields"/> and returns the form page shown again because they were rejected.</summary>
+    private async Task<IDocument> SubmitRejected(Dictionary<string, string> fields)
+    {
+        var response = await _client.PostFormAsync(FormPath, fields);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await Forms.ParseAsync(response);
+        Assert.NotNull(page.QuerySelector(".vacancy-form"));
+        Assert.Null(page.QuerySelector(".confirmation"));
+        return page;
+    }
+
     private async Task<JsonElement[]> ListVacancies() =>
         (await _client.GetFromJsonAsync<JsonElement[]>("/vacancies"))!;
+
+    /// <summary>
+    /// The error messages in the form marked for <paramref name="field"/>. Each must sit in the same
+    /// <c>.field</c> as the input of that name, so the message shows next to it.
+    /// </summary>
+    private static string[] ErrorsAt(IDocument page, string field) =>
+        page.QuerySelectorAll($".vacancy-form .field-error[data-field={field}]")
+            .Select(error =>
+            {
+                Assert.NotNull(error.Closest(".field")?.QuerySelector($"[name={field}]"));
+                return error.TextContent.Trim();
+            })
+            .ToArray();
 
     private static IElement[] CompanyOptionsOf(IDocument page) =>
         page.QuerySelectorAll(".vacancy-form select[name=companyId] option")

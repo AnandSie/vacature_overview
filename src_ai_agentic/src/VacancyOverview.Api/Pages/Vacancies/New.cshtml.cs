@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using VacancyOverview.Application.Companies;
 using VacancyOverview.Application.Vacancies;
+using VacancyOverview.Domain;
 
 namespace VacancyOverview.Api.Pages.Vacancies;
 
@@ -33,6 +34,16 @@ public sealed class NewVacancyModel(ListCompaniesHandler listCompanies, CreateVi
     [TempData]
     public bool Created { get; set; }
 
+    /// <summary>
+    /// The messages of a rejected submit, keyed by form field name. They come from the domain and
+    /// <c>LinkedCompany</c> as they are, so no rule is repeated here (ADR 0003).
+    /// </summary>
+    public IReadOnlyDictionary<string, string[]> Errors { get; private set; } = new Dictionary<string, string[]>();
+
+    /// <summary>The messages for <paramref name="field"/>, or none when it is valid.</summary>
+    public IReadOnlyList<string> ErrorsFor(string field) =>
+        Errors.TryGetValue(field, out var messages) ? messages : [];
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Companies = await listCompanies.HandleAsync(cancellationToken);
@@ -40,7 +51,17 @@ public sealed class NewVacancyModel(ListCompaniesHandler listCompanies, CreateVi
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
-        await createVacancy.HandleAsync(new VisitorVacancyRequest(Title, Description, CompanyId), cancellationToken);
+        try
+        {
+            await createVacancy.HandleAsync(new VisitorVacancyRequest(Title, Description, CompanyId), cancellationToken);
+        }
+        catch (DomainValidationException exception)
+        {
+            Errors = exception.Errors;
+            Companies = await listCompanies.HandleAsync(cancellationToken);
+            return Page();
+        }
+
         Created = true;
         return RedirectToPage();
     }

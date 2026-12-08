@@ -11,6 +11,7 @@
         .field { margin-bottom: 1rem; }
         .field label { display: block; font-weight: bold; }
         .field input, .field textarea, .field select { width: 100%; box-sizing: border-box; }
+        .field-error { color: #b00020; margin: 0.25rem 0 0; }
     </style>
 </head>
 <body>
@@ -30,11 +31,19 @@
         <form class="vacancy-form" method="post">
             <div class="field">
                 <label for="title">Title</label>
-                <input id="title" name="title" type="text">
+                <input id="title" name="title" type="text" value="@Model.Title">
+                @foreach (var error in Model.ErrorsFor("title"))
+                {
+                    <p class="field-error" data-field="title">@error</p>
+                }
             </div>
             <div class="field">
                 <label for="description">Description (optional)</label>
-                <textarea id="description" name="description" rows="8"></textarea>
+                <textarea id="description" name="description" rows="8">@Model.Description</textarea>
+                @foreach (var error in Model.ErrorsFor("description"))
+                {
+                    <p class="field-error" data-field="description">@error</p>
+                }
             </div>
             <div class="field">
                 <label for="companyId">Company</label>
@@ -42,9 +51,13 @@
                     <option value="">Choose a company</option>
                     @foreach (var company in Model.Companies)
                     {
-                        <option value="@company.Id">@company.Name</option>
+                        <option value="@company.Id" selected="@(company.Id == Model.CompanyId)">@company.Name</option>
                     }
                 </select>
+                @foreach (var error in Model.ErrorsFor("companyId"))
+                {
+                    <p class="field-error" data-field="companyId">@error</p>
+                }
             </div>
             <button type="submit">Create vacancy</button>
         </form>

@@ -1,6 +1,6 @@
 # Spec: A Visitor creates a Vacancy for a Company
 
-Status: ready-for-agent
+Status: resolved
 
 Source: User Story 3 ("Als een web-gebruiker wil ik een vacature kunnen aanmaken voor een bedrijf. De titel is minimaal verplicht om in te vullen."). Vocabulary follows `GLOSSARY.md`, which now says a Visitor can create a Vacancy for an existing Company and that a Vacancy's description is optional. Decisions respect ADRs 0001–0004 in `docs/adr/`. No new ADR was needed: every decision below is cheap to reverse.
 
@@ -108,3 +108,16 @@ A web page in the Api host lets a Visitor create a Vacancy without logging in. T
 - This spec replaces one line in Story 2's Out of Scope (`.scratch/show-companies-with-active-vacancies/spec.md`): "Applying to a Vacancy, or any Visitor interaction beyond viewing". A Visitor can now create a Vacancy; applying to one stays out of scope.
 - It also changes a Story 1 rule: the description is no longer required.
 - Run `scripts/check.sh` before each commit.
+
+## Comments
+
+Resolved on branch `visitor-creates-a-vacancy` by `/implement-spec`: 01 `51381d1`..`b728a95`, 02 `4080c49`..`bba851c`, 03 `e9b3410`..`22268d2`; code-review fixes `e69a0ee`..`8dfddd1` (rejected form still shown when its only Company was deleted, one helper for field errors, Visitor factory checks text without the active-state rule, handler returns nothing, Visitor domain tests use `Valid`).
+
+## Review decisions
+
+- Form messages are the domain's own, so a Visitor sees the API key in "The companyId field is required.": the spec keeps one copy of every rule. Friendlier labels need a spec decision first.
+- A `companyId` that is not a GUID binds as `null` and is reported as required, not unknown: it is still a message at the Company (user story 13).
+- The form page links back to `/`: harmless navigation, not asked for.
+- `/` hides the description element when the description is `""`: that is the stored form of "no description".
+- Each API test class keeps its own `CreateCompany` helper: an existing pattern, not changed here.
+- Vacancy field keys are string literals, the same as in `Company` and `Address`.

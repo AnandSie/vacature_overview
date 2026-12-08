@@ -4,16 +4,16 @@
 
 **Blocked by:** 01 (A Vacancy's description is optional)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `/` links to `/vacancies/new`
-- [ ] `GET /vacancies/new` works without authentication, in every environment
-- [ ] The dropdown lists every Company, including ones without Vacancies, ordered by name ignoring case, with none preselected
-- [ ] With no Companies, the page shows a short message instead of the form
-- [ ] A valid submit (title and Company, description optional) creates a Vacancy that `GET /vacancies` shows as linked to that Company and inactive
-- [ ] That Vacancy does not appear on `/`
-- [ ] A successful submit redirects (Post/Redirect/Get) to `/vacancies/new`, which shows the confirmation above an empty form
-- [ ] A POST without a valid anti-forgery token is rejected and creates nothing
-- [ ] The form has no `required` or `maxlength` attributes. Page text is English, styling is minimal, with no CSS framework or JavaScript, and there are stable markup hooks for the form, the confirmation and the empty state
-- [ ] Domain tests cover the Visitor factory: Company required, always inactive
-- [ ] `scripts/check.sh` passes
+- [x] `/` links to `/vacancies/new`
+- [x] `GET /vacancies/new` works without authentication, in every environment
+- [x] The dropdown lists every Company, including ones without Vacancies, ordered by name ignoring case, with none preselected
+- [x] With no Companies, the page shows a short message instead of the form
+- [x] A valid submit (title and Company, description optional) creates a Vacancy that `GET /vacancies` shows as linked to that Company and inactive
+- [x] That Vacancy does not appear on `/`
+- [x] A successful submit redirects (Post/Redirect/Get) to `/vacancies/new`, which shows the confirmation above an empty form
+- [x] A POST without a valid anti-forgery token is rejected and creates nothing
+- [x] The form has no `required` or `maxlength` attributes. Page text is English, styling is minimal, with no CSS framework or JavaScript, and there are stable markup hooks for the form, the confirmation and the empty state
+- [x] Domain tests cover the Visitor factory: Company required, always inactive
+- [x] `scripts/check.sh` passes

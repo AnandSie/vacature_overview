@@ -17,6 +17,8 @@ dotnet ef migrations add <Name> --project src/VacancyOverview.Infrastructure --s
 
 When two branches both added a migration, merge the code, then delete the later migration and generate it again on top of the merged model. Regenerate `VacancyOverviewDbContextModelSnapshot.cs` this way rather than merging it by hand.
 
+A migration that changes existing data (a backfill, a split column) gets a test with `MigrationDatabase` in the API tests: migrate to the migration before it, seed rows with SQL, migrate to the latest, and assert on the rows. `MarkVacanciesActiveTests` is the example.
+
 ## API tests
 
 Each test class creates `new ApiFactory()` in a field, creates its `HttpClient` from it, and disposes the factory in `Dispose()`. Every factory gets its own fresh in-memory SQLite database, so tests never share data. Pass a connection string to `ApiFactory` for a file database (used to prove data survives a restart).

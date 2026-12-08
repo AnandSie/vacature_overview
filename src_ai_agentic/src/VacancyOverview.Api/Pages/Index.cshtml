@@ -33,7 +33,16 @@
             {
                 <article class="vacancy">
                     <h3 class="vacancy-title">@vacancy.Title</h3>
-                    <p class="vacancy-description">@vacancy.Description</p>
+                    @* Each line is HTML-encoded; only the line breaks become markup. *@
+                    @{ var lines = vacancy.Description.Split(["\r\n", "\r", "\n"], StringSplitOptions.None); }
+                    <p class="vacancy-description">@for (var i = 0; i < lines.Length; i++)
+                    {
+                        if (i > 0)
+                        {
+                            <br>
+                        }
+                        @lines[i]
+                    }</p>
                 </article>
             }
         </section>

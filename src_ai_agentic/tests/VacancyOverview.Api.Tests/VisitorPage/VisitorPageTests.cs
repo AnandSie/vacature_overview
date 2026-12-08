@@ -135,6 +135,29 @@ public sealed class VisitorPageTests : IDisposable
     }
 
     [Fact]
+    public async Task Line_breaks_in_a_vacancy_description_are_kept()
+    {
+        var acme = await CreateCompany("Acme");
+        await CreateVacancy(
+            "Developer",
+            "First line\nSecond <b>line</b>\r\nThird line",
+            acme,
+            isActive: true);
+
+        var page = await GetPage();
+
+        var description = Assert.Single(page.QuerySelectorAll(".vacancy-description"));
+        Assert.Equal(2, description.QuerySelectorAll("br").Length);
+        Assert.Empty(description.QuerySelectorAll("b"));
+        Assert.Equal(
+            ["First line", "Second <b>line</b>", "Third line"],
+            description.ChildNodes
+                .Where(node => node.NodeType == NodeType.Text)
+                .Select(node => node.TextContent.Trim())
+                .Where(text => text.Length > 0));
+    }
+
+    [Fact]
     public async Task When_no_company_has_an_active_vacancy_a_short_message_is_shown()
     {
         var acme = await CreateCompany("Acme");

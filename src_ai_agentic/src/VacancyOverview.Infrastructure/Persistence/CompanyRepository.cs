@@ -16,11 +16,10 @@ internal sealed class CompanyRepository(VacancyOverviewDbContext dbContext) : IC
     public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Companies.AnyAsync(company => company.Id == id, cancellationToken);
 
-    // NOCASE makes "acme" sort with "Acme" instead of after "Zeta"; SQLite folds ASCII letters only.
     public async Task<IReadOnlyList<Company>> ListOrderedByNameAsync(CancellationToken cancellationToken) =>
         await dbContext.Companies
             .AsNoTracking()
-            .OrderBy(company => EF.Functions.Collate(company.Name, "NOCASE"))
+            .OrderByIgnoringCase(company => company.Name)
             .ToListAsync(cancellationToken);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) =>

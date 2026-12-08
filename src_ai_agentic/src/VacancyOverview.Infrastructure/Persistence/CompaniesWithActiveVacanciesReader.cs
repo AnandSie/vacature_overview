@@ -9,7 +9,6 @@ internal sealed class CompaniesWithActiveVacanciesReader(VacancyOverviewDbContex
 {
     // One row per Active Vacancy with its Company, so "Active Vacancy of this Company" is stated once and a
     // Company without one never appears. The rows arrive in display order and are grouped in memory.
-    // NOCASE sorts names and titles ignoring case, as in the Story 1 lists ("acme" before "Zeta"); SQLite folds ASCII letters only.
     public async Task<IReadOnlyList<CompanyWithActiveVacancies>> ListAsync(CancellationToken cancellationToken)
     {
         var rows = await (
@@ -28,9 +27,9 @@ internal sealed class CompaniesWithActiveVacanciesReader(VacancyOverviewDbContex
                     vacancy.Title,
                     vacancy.Description,
                 })
-            .OrderBy(row => EF.Functions.Collate(row.Name, "NOCASE"))
+            .OrderByIgnoringCase(row => row.Name)
             .ThenBy(row => row.CompanyId)
-            .ThenBy(row => EF.Functions.Collate(row.Title, "NOCASE"))
+            .ThenByIgnoringCase(row => row.Title)
             .ToListAsync(cancellationToken);
 
         // GroupBy keeps the groups, and the rows within each, in the order the query returned them.

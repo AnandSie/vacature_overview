@@ -13,7 +13,7 @@ public sealed class CreateVisitorVacancyHandler(IVacancyRepository vacancies, IC
     /// One or more fields are invalid, keyed by <c>title</c>, <c>description</c> and <c>companyId</c>; a missing
     /// or unknown Company is reported under <c>companyId</c> together with the other fields.
     /// </exception>
-    public async Task<VacancyResponse> HandleAsync(VisitorVacancyRequest request, CancellationToken cancellationToken)
+    public async Task HandleAsync(VisitorVacancyRequest request, CancellationToken cancellationToken)
     {
         var vacancy = await LinkedCompany.CheckExistsAlongsideAsync(
             companies,
@@ -23,7 +23,5 @@ public sealed class CreateVisitorVacancyHandler(IVacancyRepository vacancies, IC
 
         vacancies.Add(vacancy);
         await vacancies.SaveChangesAsync(cancellationToken);
-
-        return VacancyResponse.From(vacancy);
     }
 }

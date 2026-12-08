@@ -9,9 +9,6 @@ public sealed class Vacancy
     public const int TitleMaximumLength = 200;
     public const int DescriptionMaximumLength = 4000;
 
-    private const string IsActiveField = "isActive";
-    private const string CompanyIdField = "companyId";
-
     private Vacancy(Guid id, string title, string description, Guid? companyId, bool isActive)
     {
         Id = id;
@@ -41,13 +38,13 @@ public sealed class Vacancy
     /// <summary>
     /// Creates a Vacancy with a new id, linked to <paramref name="companyId"/> or unlinked when it is
     /// <c>null</c>. Every text field is trimmed and checked; a missing or blank description is stored as
-    /// <c>""</c>. <paramref name="isActive"/> is required, and only a linked Vacancy can be active. All failures are reported together in one
-    /// <see cref="DomainValidationException"/>. Whether the Company exists is not checked here.
+    /// <c>""</c>. <paramref name="isActive"/> is required, and only a linked Vacancy can be active. All
+    /// failures are reported together in one <see cref="DomainValidationException"/>. Whether the Company
+    /// exists is not checked here.
     /// </summary>
     public static Vacancy Create(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        var (validTitle, validDescription, validIsActive) =
-            Validate(new ValidationErrors(), title, description, companyId, isActive);
+        var (validTitle, validDescription, validIsActive) = Validate(title, description, companyId, isActive);
         return new Vacancy(Guid.NewGuid(), validTitle, validDescription, companyId, validIsActive);
     }
 
@@ -60,8 +57,10 @@ public sealed class Vacancy
     public static Vacancy CreateForVisitor(string? title, string? description, Guid? companyId)
     {
         var errors = new ValidationErrors();
-        var validCompanyId = errors.Required(companyId, CompanyIdField);
-        var (validTitle, validDescription, _) = Validate(errors, title, description, companyId, isActive: false);
+        var validCompanyId = errors.Required(companyId, "companyId");
+        var (validTitle, validDescription) = CheckText(errors, title, description);
+        errors.ThrowIfAny();
+
         return new Vacancy(Guid.NewGuid(), validTitle, validDescription, validCompanyId, isActive: false);
     }
 
@@ -73,27 +72,42 @@ public sealed class Vacancy
     /// </summary>
     public void Update(string? title, string? description, Guid? companyId, bool? isActive)
     {
-        (Title, Description, IsActive) = Validate(new ValidationErrors(), title, description, companyId, isActive);
+        (Title, Description, IsActive) = Validate(title, description, companyId, isActive);
         CompanyId = companyId;
     }
 
     /// <summary>
-    /// Checks the fields every Vacancy shares, adding to the failures already in <paramref name="errors"/>,
-    /// and throws them all together.
+    /// Checks every field <see cref="Create"/> and <see cref="Update"/> take and throws all failures together.
     /// </summary>
     private static (string Title, string Description, bool IsActive) Validate(
-        ValidationErrors errors, string? title, string? description, Guid? companyId, bool? isActive)
+        string? title, string? description, Guid? companyId, bool? isActive)
     {
-        var validTitle = errors.RequiredText(title, "title", TitleMaximumLength);
-        var validDescription = errors.OptionalText(description, "description", DescriptionMaximumLength);
-        var validIsActive = errors.Required(isActive, IsActiveField);
-        if (validIsActive && companyId is null)
-        {
-            errors.Add(IsActiveField, "An active Vacancy must be linked to a Company.");
-        }
-
+        var errors = new ValidationErrors();
+        var (validTitle, validDescription) = CheckText(errors, title, description);
+        var validIsActive = CheckActiveState(errors, companyId, isActive);
         errors.ThrowIfAny();
 
         return (validTitle, validDescription, validIsActive);
+    }
+
+    /// <summary>Checks the title and description every Vacancy has, adding any failures to <paramref name="errors"/>.</summary>
+    private static (string Title, string Description) CheckText(
+        ValidationErrors errors, string? title, string? description) =>
+        (errors.RequiredText(title, "title", TitleMaximumLength),
+            errors.OptionalText(description, "description", DescriptionMaximumLength));
+
+    /// <summary>
+    /// Checks that the active state is given and that only a linked Vacancy is active, adding any failures
+    /// to <paramref name="errors"/>.
+    /// </summary>
+    private static bool CheckActiveState(ValidationErrors errors, Guid? companyId, bool? isActive)
+    {
+        var validIsActive = errors.Required(isActive, "isActive");
+        if (validIsActive && companyId is null)
+        {
+            errors.Add("isActive", "An active Vacancy must be linked to a Company.");
+        }
+
+        return validIsActive;
     }
 }

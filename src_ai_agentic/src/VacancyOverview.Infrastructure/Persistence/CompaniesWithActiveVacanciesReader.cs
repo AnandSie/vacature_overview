@@ -6,11 +6,13 @@ namespace VacancyOverview.Infrastructure.Persistence;
 internal sealed class CompaniesWithActiveVacanciesReader(VacancyOverviewDbContext dbContext)
     : ICompaniesWithActiveVacanciesReader
 {
+    // NOCASE makes "acme" sort with "Acme" instead of after "Zeta", as in the Story 1 lists; SQLite folds ASCII letters only.
     public async Task<IReadOnlyList<CompanyWithActiveVacancies>> ListAsync(CancellationToken cancellationToken) =>
         await dbContext.Companies
             .AsNoTracking()
             .Where(company => dbContext.Vacancies
                 .Any(vacancy => vacancy.CompanyId == company.Id && vacancy.IsActive))
+            .OrderBy(company => EF.Functions.Collate(company.Name, "NOCASE"))
             .Select(company => new CompanyWithActiveVacancies(
                 company.Name,
                 new CompanyWithActiveVacancies.CompanyAddress(

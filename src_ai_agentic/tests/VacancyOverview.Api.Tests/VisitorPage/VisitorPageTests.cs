@@ -79,6 +79,20 @@ public sealed class VisitorPageTests : IDisposable
     }
 
     [Fact]
+    public async Task Companies_are_ordered_by_name_ignoring_case()
+    {
+        foreach (var name in new[] { "Zeta", "acme", "Mango" })
+        {
+            var company = await CreateCompany(name);
+            await CreateVacancy("Backend developer", "Builds the vacancy API.", company, isActive: true);
+        }
+
+        var page = await GetPage();
+
+        Assert.Equal(["acme", "Mango", "Zeta"], CompanyNamesOf(page));
+    }
+
+    [Fact]
     public async Task When_no_company_has_an_active_vacancy_a_short_message_is_shown()
     {
         var acme = await CreateCompany("Acme");

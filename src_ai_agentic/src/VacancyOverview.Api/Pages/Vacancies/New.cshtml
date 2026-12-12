@@ -1,0 +1,68 @@
+@page "/vacancies/new"
+@model NewVacancyModel
+@{
+    // The messages of a rejected submit for one field, shown inside that field's .field.
+    void FieldErrors(string field)
+    {
+        foreach (var error in Model.ErrorsFor(field))
+        {
+            <p class="field-error" data-field="@field">@error</p>
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create a vacancy</title>
+    <style>
+        body { font-family: sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        .field { margin-bottom: 1rem; }
+        .field label { display: block; font-weight: bold; }
+        .field input, .field textarea, .field select { width: 100%; box-sizing: border-box; }
+        .field-error { color: #b00020; margin: 0.25rem 0 0; }
+    </style>
+</head>
+<body>
+    <h1>Create a vacancy</h1>
+    <p><a href="/">Back to the vacancies</a></p>
+    @if (Model.Created)
+    {
+        <p class="confirmation">Your vacancy has been received. It will appear once it has been activated.</p>
+    }
+    @* A rejected submit always shows the form again, even when its Company was the last one and has been deleted. *@
+    @if (Model.Companies.Count == 0 && !Model.Rejected)
+    {
+        <p class="no-companies">There are no companies yet.</p>
+    }
+    else
+    {
+        @* The form has no required or maxlength attributes: every rule is checked on the server (ADR 0003). *@
+        <form class="vacancy-form" method="post">
+            <div class="field">
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" value="@Model.Title">
+                @{ FieldErrors("title"); }
+            </div>
+            <div class="field">
+                <label for="description">Description (optional)</label>
+                <textarea id="description" name="description" rows="8">@Model.Description</textarea>
+                @{ FieldErrors("description"); }
+            </div>
+            <div class="field">
+                <label for="companyId">Company</label>
+                <select id="companyId" name="companyId">
+                    <option value="">Choose a company</option>
+                    @foreach (var company in Model.Companies)
+                    {
+                        <option value="@company.Id" selected="@(company.Id == Model.CompanyId)">@company.Name</option>
+                    }
+                </select>
+                @{ FieldErrors("companyId"); }
+            </div>
+            <button type="submit">Create vacancy</button>
+        </form>
+    }
+</body>
+</html>

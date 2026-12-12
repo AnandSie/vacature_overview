@@ -44,12 +44,13 @@ public sealed class UpdateVacancyTests
 
     [Theory]
     [MemberData(nameof(BlankValues))]
-    public void A_blank_description_is_rejected(string? blank)
+    public void A_missing_or_blank_description_replaces_the_description_with_empty(string? blank)
     {
-        var exception = Assert.Throws<DomainValidationException>(
-            () => ExistingVacancy().UpdateWith(description: blank));
+        var vacancy = Valid.Vacancy(description: "Builds the API.");
 
-        Assert.Equal(["description"], exception.Errors.Keys);
+        vacancy.UpdateWith(description: blank);
+
+        Assert.Equal("", vacancy.Description);
     }
 
     [Theory]
@@ -103,7 +104,7 @@ public sealed class UpdateVacancyTests
     {
         var vacancy = Valid.Vacancy(title: "Backend developer", description: "Builds the API.");
 
-        Assert.Throws<DomainValidationException>(() => vacancy.UpdateWith(title: "Frontend developer", description: " "));
+        Assert.Throws<DomainValidationException>(() => vacancy.UpdateWith(title: "Frontend developer", description: new string('x', 4001)));
 
         Assert.Equal("Backend developer", vacancy.Title);
         Assert.Equal("Builds the API.", vacancy.Description);
